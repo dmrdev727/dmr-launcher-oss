@@ -60,15 +60,21 @@ android {
 
   buildTypes {
     release {
-      isCrunchPngs = true
-      isMinifyEnabled = true
-      isShrinkResources = true
-      ndk {
-        debugSymbolLevel = "FULL"
-      }
-      proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      signingConfig = signingConfigs.getByName("release")
-    }
+          isCrunchPngs = true
+          isMinifyEnabled = true
+          isShrinkResources = true
+          ndk {
+            debugSymbolLevel = "FULL"
+          }
+          proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+          val keystorePath = System.getenv("KEYSTORE_PATH")
+          val hasUploadKey = (keystorePath != null && file(keystorePath).exists()) ||
+            file("${rootDir}/my-upload-key.jks").exists() ||
+            file("my-upload-key.jks").exists()
+          if (hasUploadKey) {
+            signingConfig = signingConfigs.getByName("release")
+          }
+        }
     debug { signingConfig = signingConfigs.getByName("debugConfig") }
   }
   compileOptions {
