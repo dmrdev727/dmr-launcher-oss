@@ -74,6 +74,10 @@ android {
         if (hasUploadKey) {
           signingConfig = signingConfigs.getByName("release")
         }
+        vcsInfo {
+          // Exclude Git dirty/commit metadata from release APKs so prebuild edits do not break F-Droid reproducibility
+          include = false
+        }
       }
     debug { signingConfig = signingConfigs.getByName("debugConfig") }
   }
