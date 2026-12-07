@@ -24,4 +24,9 @@ debug.keystore.base64
 .build-outputs/
 google-services.json
 .aistudio/
-public/assets/aistudio/
+assets/
+public/
+metadata.json
+project_custom_prompt_instructions.txt
+dmr_launcher_feature.png
+dmr_launcher_foreground2.png
