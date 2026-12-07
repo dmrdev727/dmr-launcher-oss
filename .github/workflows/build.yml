@@ -52,7 +52,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run unit tests and build debug APK
-        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon --no-configuration-cache
 
       - name: Upload debug APK artifact
         uses: actions/upload-artifact@v7

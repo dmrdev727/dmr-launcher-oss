@@ -1,5 +1,5 @@
 * Transitioned to 100% open-source dependencies for F-Droid compatibility.
 * Removed proprietary Gradle plugins and disabled encrypted dependency metadata.
-* Replaced Play Store review link with Star on GitHub action.
+* Replaced Play Store review link with Star on GitHub link.
 * Switched web search fallback from Google to DuckDuckGo.
 * Added GNU GPLv3 licence, README, and Fastlane store metadata.
