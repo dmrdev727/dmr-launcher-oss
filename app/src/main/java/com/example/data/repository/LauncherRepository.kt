@@ -284,7 +284,7 @@ class LauncherRepository(
                     null
                 } ?: context.getString(com.example.R.string.app_name)
 
-                val selfClassName = "${context.packageName}.LauncherTrampolineActivity"
+                val selfClassName = com.example.LauncherTrampolineActivity::class.java.name
                 val selfComponentId = LauncherShortcut.appComponentId(context.packageName, selfClassName)
                 appsMap[selfComponentId] = LauncherShortcut.App(
                     id = selfComponentId,
@@ -297,7 +297,7 @@ class LauncherRepository(
         } catch (_: Throwable) {
             // Absolute failsafe fallback entry
             if (appsMap.values.none { it.packageName == context.packageName }) {
-                val selfClassName = "${context.packageName}.LauncherTrampolineActivity"
+                val selfClassName = com.example.LauncherTrampolineActivity::class.java.name
                 val selfComponentId = LauncherShortcut.appComponentId(context.packageName, selfClassName)
                 appsMap[selfComponentId] = LauncherShortcut.App(
                     id = selfComponentId,

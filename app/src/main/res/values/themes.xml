@@ -11,4 +11,15 @@
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:colorBackground">@android:color/transparent</item>
     </style>
+
+    <!-- Translucent zero-animation theme for LauncherTrampolineActivity so modern Android WindowManager transitions do not drop launches as happens with Theme.NoDisplay -->
+    <style name="Theme.MyApplication.Trampoline" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
 </resources>

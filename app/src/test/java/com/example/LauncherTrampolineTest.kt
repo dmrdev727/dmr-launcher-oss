@@ -79,6 +79,14 @@ class LauncherTrampolineTest {
         assertEquals(MainActivity::class.java.name, startedIntent.component?.className)
         org.junit.Assert.assertFalse(startedIntent.hasCategory(Intent.CATEGORY_HOME))
         assertTrue((startedIntent.flags and Intent.FLAG_ACTIVITY_NEW_TASK) != 0)
+        assertTrue((startedIntent.flags and Intent.FLAG_ACTIVITY_CLEAR_TOP) != 0)
+        org.junit.Assert.assertEquals(0, startedIntent.flags and Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+
+        val trampolineInfo = context.packageManager.getActivityInfo(
+            android.content.ComponentName(context, LauncherTrampolineActivity::class.java),
+            0
+        )
+        org.junit.Assert.assertEquals("${context.packageName}.trampoline", trampolineInfo.taskAffinity)
     }
 
     @Test
