@@ -46,4 +46,66 @@ class LauncherTrampolineTest {
         assertEquals(Intent.ACTION_MAIN, nextStartedActivity.action)
         assertTrue(nextStartedActivity.hasCategory(Intent.CATEGORY_HOME))
     }
+
+    @Test
+    fun testTrampolineOmitsCategoryHomeWhenNotDefaultHomeApp() {
+        val context = org.robolectric.RuntimeEnvironment.getApplication()
+        val shadowPm = org.robolectric.Shadows.shadowOf(context.packageManager)
+        val otherHomeComponent = android.content.ComponentName("com.other.launcher", "com.other.launcher.HomeActivity")
+        val homeFilter = android.content.IntentFilter(Intent.ACTION_MAIN).apply {
+            addCategory(Intent.CATEGORY_HOME)
+            addCategory(Intent.CATEGORY_DEFAULT)
+        }
+        shadowPm.addActivityIfNotPresent(otherHomeComponent)
+        shadowPm.addIntentFilterForActivity(otherHomeComponent, homeFilter)
+        @Suppress("DEPRECATION")
+        context.packageManager.addPreferredActivity(
+            homeFilter,
+            android.content.IntentFilter.MATCH_CATEGORY_EMPTY,
+            arrayOf(
+                android.content.ComponentName(context, MainActivity::class.java),
+                otherHomeComponent
+            ),
+            otherHomeComponent
+        )
+
+        val controller = org.robolectric.Robolectric.buildActivity(LauncherTrampolineActivity::class.java)
+        val activity = controller.create().get()
+
+        assertTrue(activity.isFinishing)
+
+        val startedIntent = org.robolectric.Shadows.shadowOf(activity).nextStartedActivity
+        org.junit.Assert.assertNotNull(startedIntent)
+        assertEquals(MainActivity::class.java.name, startedIntent.component?.className)
+        org.junit.Assert.assertFalse(startedIntent.hasCategory(Intent.CATEGORY_HOME))
+        assertTrue((startedIntent.flags and Intent.FLAG_ACTIVITY_NEW_TASK) != 0)
+    }
+
+    @Test
+    fun testTrampolineIncludesCategoryHomeWhenDefaultHomeApp() {
+        val context = org.robolectric.RuntimeEnvironment.getApplication()
+        val shadowPm = org.robolectric.Shadows.shadowOf(context.packageManager)
+        val resolveInfo = android.content.pm.ResolveInfo().apply {
+            activityInfo = android.content.pm.ActivityInfo().apply {
+                packageName = context.packageName
+                name = MainActivity::class.java.name
+            }
+        }
+        val homeFilterIntent = Intent(Intent.ACTION_MAIN).apply {
+            addCategory(Intent.CATEGORY_HOME)
+        }
+        @Suppress("DEPRECATION")
+        shadowPm.addResolveInfoForIntent(homeFilterIntent, resolveInfo)
+
+        val controller = org.robolectric.Robolectric.buildActivity(LauncherTrampolineActivity::class.java)
+        val activity = controller.create().get()
+
+        assertTrue(activity.isFinishing)
+
+        val startedIntent = org.robolectric.Shadows.shadowOf(activity).nextStartedActivity
+        org.junit.Assert.assertNotNull(startedIntent)
+        assertEquals(MainActivity::class.java.name, startedIntent.component?.className)
+        assertTrue(startedIntent.hasCategory(Intent.CATEGORY_HOME))
+        assertEquals(Intent.ACTION_MAIN, startedIntent.action)
+    }
 }

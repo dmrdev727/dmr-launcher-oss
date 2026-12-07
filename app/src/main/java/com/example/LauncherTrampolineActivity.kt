@@ -2,6 +2,7 @@ package com.example
 
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 
 /**
@@ -20,18 +21,27 @@ import android.os.Bundle
  * 1. App store listings preserve their "Open" button.
  * 2. MainActivity remains a pure, dedicated Home activity (CATEGORY_HOME + CATEGORY_DEFAULT),
  *    which the Android OS and OEM gesture engines treat strictly as the desktop surface.
- * 3. This trampoline dispatches an explicit Home intent to [MainActivity] and calls [finish] immediately
- *    during [onCreate], producing zero UI flashes and leaving no task in the Recents list.
+ * 3. If DMR Launcher OSS is not yet the default Home app, launching [MainActivity] without
+ *    [Intent.CATEGORY_HOME] prevents modern Android from blocking or redirecting the launch back
+ *    to the existing default launcher. Once set as the default Home app, [Intent.CATEGORY_HOME]
+ *    is included to route cleanly to the active home surface.
+ * 4. This trampoline dispatches to [MainActivity] and calls [finish] immediately during
+ *    [onCreate], producing zero UI flashes and leaving no task in the Recents list.
  */
 class LauncherTrampolineActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Route directly to DMR Launcher's MainActivity with Home category
+        val isDefaultHome = isDefaultHomeApp()
+
+        // Only attach CATEGORY_HOME when DMR Launcher OSS already holds the default Home role;
+        // otherwise modern Android blocks/redirects CATEGORY_HOME launches back to the current launcher.
         val targetIntent = Intent(this, MainActivity::class.java).apply {
-            action = Intent.ACTION_MAIN
-            addCategory(Intent.CATEGORY_HOME)
+            if (isDefaultHome) {
+                action = Intent.ACTION_MAIN
+                addCategory(Intent.CATEGORY_HOME)
+            }
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
         }
 
@@ -43,5 +53,23 @@ class LauncherTrampolineActivity : Activity() {
 
         // Immediately terminate this trampoline before any window rendering occurs
         finish()
+    }
+
+    /**
+     * Checks whether DMR Launcher OSS is currently resolved as the system's default Home app.
+     */
+    private fun isDefaultHomeApp(): Boolean {
+        return try {
+            val homeIntent = Intent(Intent.ACTION_MAIN).apply {
+                addCategory(Intent.CATEGORY_HOME)
+            }
+            val resolveInfo = packageManager.resolveActivity(
+                homeIntent,
+                PackageManager.MATCH_DEFAULT_ONLY
+            )
+            resolveInfo?.activityInfo?.packageName == packageName
+        } catch (_: Throwable) {
+            false
+        }
     }
 }
