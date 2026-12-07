@@ -303,7 +303,7 @@ class SearchFilterPipelineTest {
     fun testDmrLauncherAppSearchAndMatching() {
         val dmrLauncherApp = LauncherShortcut.App(
             id = "io.github.dmrdev727.dmrlauncher",
-            label = "DMR Launcher OSS",
+            label = "DMR Launcher",
             packageName = "io.github.dmrdev727.dmrlauncher",
             className = "com.example.LauncherTrampolineActivity"
         )
@@ -321,7 +321,7 @@ class SearchFilterPipelineTest {
             settings = allEnabledSettings
         )
         assertEquals(1, dmrResults.matchedShortcuts.size)
-        assertEquals("DMR Launcher OSS", dmrResults.matchedShortcuts.first().label)
+        assertEquals("DMR Launcher", dmrResults.matchedShortcuts.first().label)
         assertEquals("io.github.dmrdev727.dmrlauncher", (dmrResults.matchedShortcuts.first() as LauncherShortcut.App).packageName)
 
         // Search for "launcher"
@@ -335,6 +335,6 @@ class SearchFilterPipelineTest {
             enableSearchHistory = true,
             settings = allEnabledSettings
         )
-        assertTrue(launcherResults.matchedShortcuts.any { it.label == "DMR Launcher OSS" })
+        assertTrue(launcherResults.matchedShortcuts.any { it.label == "DMR Launcher" })
     }
 }
