@@ -1,3 +1,6 @@
+![DMR Launcher Feature Banner](/dmr_launcher_feature.png)
+
+
 # DMR Launcher OSS
 
 A clean, lightweight, and highly customisable open-source Android home screen launcher built with Kotlin and Jetpack Compose.
