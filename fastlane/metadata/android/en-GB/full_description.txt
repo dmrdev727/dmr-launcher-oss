@@ -1,0 +1,20 @@
+Fast and clean home screen with categories, search, and web shortcuts
+
+
+
+DMR Launcher is built for people who want to efficiently navigate their android experience, packed with useful features and theme options.
+
++ Powerful Search - find apps, system settings, app shortcuts, every app activity, or launch a web search,
++ Clean Design - Display your wallpaper front and centre or save power with a black background.
++ Configurable - Set up the Dock to be perfect for you with Apps, Website Shortcuts or Folders. Quick muscle memory access to your favourite apps. No non-sense 3rd parties deciding where your apps should be.
++ Predictable - The App Drawer is setup as horizontal pages to help you build easy muscle memory to navigate.
++ Customisation - Choose a launcher-wide background and accent colour. Toggle the wallpaper. Adjust icon saturation and size. Select your exact colours with a hex code.
++ Flexible - Adjust the App draw density as you see fit.
++ Website Shortcuts - Add website URLs directly to your App Drawer, bypassing  Web App limitations. Avoid installing excess applications to you device.
++ Categorisation - Create your own categories and assign apps and website shortcuts to category pages in the App Drawer.
++ Screen Burn In Protection - Home screen elements move slightly at regular intervals to help avoid clear screen burn in for OLED and AMOLED displays.
++ Repeated Use Visual Queues - By adjusting the colour saturation of the app icons, the DMR Launcher can help break your app addiction.
++ Hide Apps - Clean up the app drawer by hiding unwanted applications.
++ Simple and Fast - Select your preferred animations or disable entirely.
++ Widget Support
++ Notification indicators

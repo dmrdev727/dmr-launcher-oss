@@ -1,0 +1,1061 @@
+<resources>
+    <!-- Application brand name; do not translate. -->
+    <string name="app_name" translatable="false">DMR Launcher OSS</string>
+    <!-- System accessibility/notification service label. Keep "DMR Launcher OSS" untranslated. -->
+    <string name="notification_service_label">DMR Launcher OSS Notification Service</string>
+
+    <!-- General Actions -->
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_save_changes">Save Changes</string>
+    <string name="action_discard">Discard</string>
+    <string name="action_done">Done</string>
+    <string name="action_close">Close</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_add">Add</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_search">Search</string>
+    <!-- Button label to clear the search input field. -->
+    <string name="action_clear">Clear</string>
+    <!-- Navigation button label to return to the previous screen. -->
+    <string name="action_back">Back</string>
+    <!-- Context menu action to launch an application or link. -->
+    <string name="action_open">Open</string>
+    <string name="action_uninstall">Uninstall</string>
+    <string name="action_app_info">App Info</string>
+    <string name="action_add_to_dock">Add to Dock</string>
+    <string name="action_remove_from_dock">Remove from Dock</string>
+    <string name="action_create_shortcut">Create Shortcut</string>
+    <string name="action_edit_shortcut">Edit Shortcut</string>
+    <string name="action_hide_app">Hide app</string>
+    <string name="action_unhide_app">Unhide app</string>
+
+    <!-- Settings Hub -->
+    <!-- Keep "DMR Launcher" brand name untranslated. -->
+    <string name="settings_title">DMR Launcher Settings</string>
+    <string name="settings_section_appearance">APPEARANCE</string>
+    <string name="settings_section_layout_gestures">LAYOUT &amp; GESTURES</string>
+    <string name="settings_section_display_behaviour">DISPLAY &amp; BEHAVIOUR</string>
+    <string name="settings_section_backup_restore">BACKUP &amp; RESTORE</string>
+    <string name="settings_section_subscription">SUBSCRIPTION</string>
+    <string name="settings_set_default_launcher">Set as Default Launcher</string>
+    <string name="settings_default_launcher_active">Default Launcher Active</string>
+    <!-- Keep "DMR Launcher OSS" brand name untranslated. -->
+    <string name="settings_tap_to_set_default">Tap to select DMR Launcher OSS as your default home app in system settings</string>
+
+    <!-- Settings Spokes Titles & Subtitles -->
+    <string name="settings_subscreen_launcher_appearance_title">Launcher Appearance</string>
+    <string name="settings_subscreen_launcher_appearance_subtitle">Solid colour, wallpaper tint, dynamic wallpaper, and theme mode</string>
+    <string name="settings_subscreen_icon_appearance_title">Icon &amp; Label Appearance</string>
+    <string name="settings_subscreen_icon_appearance_subtitle">Shape, sizing, labels, and notification indicators</string>
+    <string name="settings_subscreen_notification_indicators_title">Notification Indicators</string>
+    <string name="settings_subscreen_notification_indicators_subtitle">Badges, dots, icons, and status bar mirrors</string>
+    <string name="settings_subscreen_dock_layout_title">Dock Layout</string>
+    <string name="settings_subscreen_dock_layout_subtitle">Row and column counts, gestures, padding, and folder grid</string>
+    <string name="settings_subscreen_widget_configuration_title">Widget Configuration</string>
+    <string name="settings_subscreen_widget_configuration_subtitle">Live preview, multi-widget layouts, swipe isolation, sizing, and order</string>
+    <string name="settings_subscreen_app_drawer_layout_title">App Drawer Layout</string>
+    <string name="settings_subscreen_app_drawer_layout_subtitle">Grid dimensions, pagination style, list view, and search position</string>
+    <string name="settings_subscreen_search_title">Search Settings</string>
+    <string name="settings_subscreen_search_subtitle">Search history, gesture triggers, and enter key behaviour</string>
+    <string name="settings_subscreen_display_behaviour_title">Display &amp; Behaviour</string>
+    <string name="settings_subscreen_display_behaviour_subtitle">Burn-in protection, visual deterrent, animations, and orientation</string>
+
+    <!-- Backup & Restore -->
+    <string name="settings_export_backup_title">Export Backup</string>
+    <!-- JSON refers to the data interchange file format and should remain uppercase. -->
+    <string name="settings_export_backup_subtitle">Save launcher layout, categories, and settings to JSON</string>
+    <string name="settings_import_backup_title">Import Backup</string>
+    <string name="settings_import_backup_subtitle">Restore configuration from a saved JSON backup</string>
+    <string name="settings_reset_defaults_title">Reset Settings to Default</string>
+    <string name="settings_reset_defaults_subtitle">Restore all settings to their original state</string>
+    <string name="settings_reset_defaults_dialog_title">Reset All Settings?</string>
+    <string name="settings_reset_defaults_dialog_message">This will revert all launcher preferences to factory defaults. Dock items and categories will be preserved.</string>
+    <string name="settings_backup_exported_toast">Backup successfully exported</string>
+    <string name="settings_backup_imported_toast">Backup successfully restored</string>
+
+
+
+    <!-- Confirmation Dialogs -->
+    <string name="settings_unsaved_changes_title">Unsaved Changes</string>
+    <string name="settings_unsaved_changes_message">You have unsaved changes in your settings. Would you like to save them before leaving?</string>
+
+    <!-- Home & Dock -->
+    <string name="home_empty_dock_prompt">Tap to configure this dock slot</string>
+    <!-- Short label for the Dock button that opens all installed apps. -->
+    <string name="home_dock_button_drawer">Apps</string>
+    <!-- Short label for the Dock button that opens search. -->
+    <string name="home_dock_button_search">Search</string>
+    <string name="home_swipe_up_hint">Swipe up for all apps</string>
+    <string name="home_dock_navigation_accessibility">Dock Navigation Buttons</string>
+    <string name="dock_select_item_title">Select Dock Item</string>
+    <string name="dock_item_type_app">Application</string>
+    <string name="dock_item_type_folder">Folder</string>
+    <string name="dock_item_type_website">Website Shortcut</string>
+
+    <!-- App Drawer -->
+    <string name="drawer_search_placeholder">Search apps…</string>
+    <string name="drawer_tab_all_apps">All Apps</string>
+    <string name="drawer_tab_uncategorised">Uncategorised</string>
+    <string name="drawer_add_category">New Category</string>
+    <string name="drawer_category_name_placeholder">Category name</string>
+    <string name="drawer_category_empty">No apps in this category</string>
+    <string name="drawer_category_rename_title">Rename Category</string>
+    <string name="drawer_category_delete_title">Delete Category?</string>
+    <string name="drawer_category_delete_message">Apps in this category will become Uncategorised.</string>
+    <string name="drawer_manage_categories">Manage Categories</string>
+
+    <!-- Search Screen -->
+    <string name="search_placeholder">Search apps, shortcuts, web…</string>
+    <string name="search_recent_searches">Recent Searches</string>
+    <string name="search_clear_history">Clear History</string>
+    <string name="search_clear_history_dialog_title">Clear Search History?</string>
+    <string name="search_clear_history_dialog_message">This will remove all previous search queries.</string>
+    <!-- %1$s is the user's typed web search query. -->
+    <string name="search_web_for_query">Search the web for \"%1$s\"</string>
+    <string name="search_matched_apps">Applications</string>
+    <string name="search_matched_activities">Direct App Activities</string>
+    <string name="search_matched_shortcuts">Shortcuts</string>
+    <string name="search_no_results">No matching applications or shortcuts found</string>
+
+    <!-- Search Settings Spoke -->
+    <string name="search_history_title">Search History</string>
+    <string name="search_history_subtitle">Display most recent search result selection</string>
+    <string name="search_history_quantity_title">Search History Quantity</string>
+    <string name="search_history_quantity_subtitle">Number of items remembered in Search History</string>
+    <string name="search_swipe_to_search_title">Swipe to Search</string>
+    <string name="search_swipe_to_search_subtitle">Swipe left or right on the Home Screen to open Search, or on search results to return Home</string>
+    <string name="search_enter_action_title">Search Enter Key Action</string>
+    <string name="search_enter_action_subtitle">Behaviour when pressing enter while typing in Search</string>
+    <string name="search_enter_action_disabled">Disabled</string>
+    <string name="search_enter_action_top_local">Launch Top Local Result</string>
+    <string name="search_enter_action_web">Launch Web Search</string>
+    <string name="search_enter_action_both">Both: Local Then Web</string>
+
+    <!-- Folders -->
+    <string name="folder_untitled">Folder</string>
+    <string name="folder_rename_title">Rename Folder</string>
+    <string name="folder_rename_placeholder">Folder name</string>
+    <string name="folder_remove_item">Remove from Folder</string>
+    <string name="folder_add_items">Add Items</string>
+
+    <!-- Display & Behaviour Spoke -->
+    <string name="display_burn_in_title">Burn-in Protection</string>
+    <!-- OLED refers to display panel technology and 1px means 1 pixel. -->
+    <string name="display_burn_in_desc">Periodically shifts dock and widget pixels by 1px to prevent OLED screen burn-in</string>
+    <string name="display_deterrent_title">Visual Deterrent Rule</string>
+    <string name="display_deterrent_desc">Reduces app icon saturation to 50% when opened repeatedly within 10 minutes</string>
+    <string name="display_animations_title">Launch Animations</string>
+    <string name="display_orientation_title">Screen Orientation</string>
+
+    <!-- Dock Layout Spoke -->
+    <string name="dock_rows_title">Dock Rows</string>
+    <string name="dock_columns_title">Dock Columns</string>
+    <string name="dock_hide_empty_title">Hide Empty Slot Icons</string>
+    <string name="dock_quick_buttons_title">Quick Navigation Buttons</string>
+    <string name="dock_swipe_indicator_title">Show Swipe Up Indicator</string>
+    <string name="dock_swipe_indicator_subtitle">Display an App Drawer swipe gesture hint ^ above the Dock</string>
+    <string name="dock_nav_buttons_title">Navigation Buttons</string>
+    <string name="dock_nav_buttons_subtitle">Display shortcuts under the Dock</string>
+    <string name="nav_mode_disabled">Disabled</string>
+    <string name="nav_mode_drawer_only">Drawer Only</string>
+    <string name="nav_mode_search_only">Search Only</string>
+    <string name="nav_mode_both">Both</string>
+    <string name="dock_hide_empty_icon_title">Hide Empty Dock Location Icon</string>
+    <string name="dock_hide_empty_icon_subtitle">When enabled, empty dock locations will appear blank</string>
+    <string name="dock_disable_empty_tap_title">Disable Empty Dock Location Tap</string>
+    <string name="dock_disable_empty_tap_subtitle">When enabled, tapping empty dock slots won\'t open shortcut picker (use long press instead)</string>
+    <string name="dock_columns_per_row_title">Dock Columns per Row</string>
+    <string name="dock_lower_padding_title">Dock Lower Padding</string>
+    <!-- %1$d is a numeric size value and dp (density-independent pixels) is a unit suffix; keep dp intact. -->
+    <string name="dock_padding_dp_format">%1$d dp</string>
+    <string name="dock_folder_columns_title">Folder Columns</string>
+
+    <!-- App Drawer Layout Spoke -->
+    <string name="drawer_layout_style_title">Layout Style</string>
+    <string name="drawer_layout_horizontal">Horizontal Paged</string>
+    <string name="drawer_layout_vertical">Vertical Grid</string>
+    <string name="drawer_layout_list">Vertical List</string>
+    <string name="drawer_rows_title">Drawer Rows</string>
+    <string name="drawer_columns_title">Drawer Columns</string>
+    <string name="drawer_show_names_title">Show Application Labels</string>
+    <string name="drawer_search_position_title">Search Bar Position</string>
+
+    <!-- Onboarding / Tutorial -->
+    <!-- Keep "DMR Launcher OSS" brand name untranslated. -->
+    <string name="tutorial_title_welcome">Welcome to DMR Launcher OSS</string>
+    <string name="tutorial_desc_welcome">A clean, minimalist, and ultra-fast launcher designed for productivity and focus.</string>
+    <!-- Keep "DMR Launcher" brand name untranslated. -->
+    <string name="tutorial_header_title">DMR Launcher Tutorial</string>
+    <!-- Onboarding progress indicator: %1$d is current step number, %2$d is total step count. -->
+    <string name="tutorial_step_progress">Step %1$d of %2$d</string>
+    <string name="tutorial_action_get_started">Get Started</string>
+    <string name="tutorial_action_next">Next</string>
+    <string name="tutorial_action_back">Back</string>
+    <string name="tutorial_action_skip">Skip</string>
+    <string name="tutorial_action_prev_step">Previous step</string>
+    <!-- %1$s is a short usage tip sentence. Keep the lightbulb emoji at the start. -->
+    <string name="tutorial_tip_format">💡 Tip: %1$s</string>
+
+    <string name="tutorial_step1_title">Swipe Down for Notifications</string>
+    <string name="tutorial_step1_subtitle">Quick Access Shade</string>
+    <string name="tutorial_step1_desc">Swipe downwards anywhere on your home screen to pull down the system notification shade quickly without stretching for the top bar.</string>
+    <string name="tutorial_step1_tip">Works from any empty area.</string>
+
+    <string name="tutorial_step2_title">Swipe Up for App Drawer</string>
+    <string name="tutorial_step2_subtitle">Complete Application List</string>
+    <string name="tutorial_step2_desc">Swipe upwards from anywhere on the home screen to open your full App Drawer. Search, launch, and manage all your installed apps.</string>
+    <string name="tutorial_step2_tip">You can also access web shortcuts and category filters directly in the App Drawer.</string>
+
+    <string name="tutorial_step3_title">Swipe Left or Right for Search</string>
+    <string name="tutorial_step3_subtitle">Quick Launcher Search</string>
+    <string name="tutorial_step3_desc">Swipe left or right anywhere on your home screen to quickly launch Search and start typing.</string>
+    <string name="tutorial_step3_tip">You can enable or disable home screen swipe-to-search in Launcher Settings.</string>
+
+    <string name="tutorial_step4_title">Press Enter when Searching</string>
+    <string name="tutorial_step4_subtitle">Instant Launch &amp; Web Search</string>
+    <string name="tutorial_step4_desc">When searching, press the Enter key on your keyboard to launch the top result or perform a web search.</string>
+    <string name="tutorial_step4_tip">Configure your preferred Enter key action in Search settings.</string>
+
+    <string name="tutorial_step5_title">Long Press for Options</string>
+    <string name="tutorial_step5_subtitle">Customisation &amp; Context Menus</string>
+    <string name="tutorial_step5_desc">Long press anywhere on empty home screen space to open Launcher Settings or change wallpapers. Long press an app or folder icon for app shortcuts and edit options.</string>
+    <string name="tutorial_step5_tip">Long pressing an icon gives context actions for that app or folder.</string>
+
+    <string name="tutorial_step6_title">How to Add Apps to the Dock</string>
+    <string name="tutorial_step6_subtitle">Pin Favourite Applications</string>
+    <string name="tutorial_step6_desc">Tap an empty slot on your dock to select an application.</string>
+    <string name="tutorial_step6_tip">You can configure dock row and slot counts anytime in the Launcher Settings.</string>
+
+    <string name="tutorial_step7_title">How to Create Folders in the Dock</string>
+    <string name="tutorial_step7_subtitle">Group Apps Together</string>
+    <string name="tutorial_step7_desc">Long press an assigned dock slot and select \'Create Folder\'. Give your folder a custom name and add multiple app shortcuts into a single slot.</string>
+    <string name="tutorial_step7_tip">Folders let you organise multiple apps conveniently inside a single dock location.</string>
+
+    <string name="tutorial_step8_title">Personalise &amp; Customise</string>
+    <string name="tutorial_step8_subtitle">DMR Launcher Settings</string>
+    <string name="tutorial_step8_desc">Access Launcher Settings by long pressing any empty space on your home screen, or via Search and the App Drawer. Customise icon shapes, theme colours, OLED burn-in protection, dock grids, and gesture actions to tailor your setup.</string>
+    <string name="tutorial_step8_tip">You can revisit this tutorial anytime from the Launcher Settings Hub.</string>
+
+    <!-- Audited Settings Hub & Spokes Keys -->
+    <string name="settings_section_shortcuts">APP &amp; SHORTCUT MANAGEMENT</string>
+    <string name="settings_item_categories_title">App Categories</string>
+    <string name="settings_item_categories_subtitle">Organise App Drawer into categories</string>
+    <string name="settings_item_hidden_apps_title">Hidden Apps</string>
+    <string name="settings_item_hidden_apps_subtitle">Hide applications from the App Drawer</string>
+    <string name="settings_item_website_shortcuts_title">Website Shortcuts</string>
+    <string name="settings_item_website_shortcuts_subtitle">Add custom web links to App Drawer &amp; Dock</string>
+    <string name="settings_item_pinned_shortcuts_title">Pinned Shortcuts</string>
+    <string name="settings_item_pinned_shortcuts_subtitle">Manage Home Screen shortcuts and Progressive Web Apps</string>
+    <string name="settings_section_advanced">ADVANCED</string>
+    <string name="settings_app_build_number">App Build Number</string>
+    <!-- Build code indicator: %1$d is the integer version code; keep "DMR Launcher" untranslated. -->
+    <string name="settings_build_code_format">DMR Launcher Build %1$d</string>
+    <string name="settings_action_revisit_tutorial">Revisit Launcher Tutorial</string>
+    <!-- Keep "GitHub" and "DMR Launcher OSS" brand names intact. -->
+    <string name="settings_action_star_github">Star DMR Launcher OSS on GitHub</string>
+    <string name="settings_backup_restore_title">Backup &amp; Restore Settings</string>
+    <string name="settings_backup_restore_subtitle">Save complete launcher backup (dock, folders, shortcuts, hidden apps, and settings) or restore from file</string>
+    <string name="settings_action_backup">Backup Settings</string>
+    <string name="settings_action_restore">Restore Settings</string>
+    <!-- Keep "DMR Launcher" brand name untranslated. -->
+    <string name="settings_default_home_banner_title">Set DMR Launcher as Default Home App</string>
+    <string name="settings_default_home_banner_subtitle">Ensure DMR Launcher is selected as your default home application</string>
+    <string name="settings_action_set_default">Set Default</string>
+
+    <!-- Audited Settings Screen & Banners -->
+    <string name="settings_modified_banner_title">Settings Modified</string>
+    <string name="settings_modified_banner_subtitle">Apply changes to implement them or discard to revert.</string>
+    <string name="action_apply_changes">Apply Changes</string>
+    <string name="toast_settings_applied_success">Settings applied successfully</string>
+    <string name="toast_backup_saved_success">Full backup saved successfully</string>
+    <!-- %1$s is a concise system error description. -->
+    <string name="toast_backup_failed">Backup failed: %1$s</string>
+    <string name="toast_backup_restored_success">Full backup restored successfully</string>
+    <string name="toast_backup_restore_failed_file">Failed to restore backup file</string>
+    <!-- %1$s is a concise restore error description. -->
+    <string name="toast_backup_restore_failed">Restore failed: %1$s</string>
+    <string name="toast_cannot_open_home_settings">Open Home Settings in Android Settings</string>
+    <string name="toast_cannot_open_github">Could not open GitHub repository</string>
+
+    <!-- Audited Display & Behaviour Spoke -->
+    <!-- Option to match system automatic screen rotation. -->
+    <string name="orientation_auto">Auto</string>
+    <string name="orientation_portrait">Portrait</string>
+    <string name="orientation_landscape">Landscape</string>
+    <string name="display_orientation_subtitle">Set display orientation preference for the launcher</string>
+    <string name="display_deterrent_saturation_title">Visual Deterrent Saturation</string>
+    <string name="display_animations_header">Animations &amp; Transitions</string>
+    <string name="display_enable_animations_title">Enable Animations</string>
+    <string name="display_enable_animations_desc">Master switch to enable or disable launcher animations</string>
+    <string name="display_animation_speed_title">Animation Speed</string>
+    <string name="display_animation_speed_desc">Adjust the playback duration of launcher animations</string>
+    <string name="display_launch_animation_title">App Launch Animation</string>
+    <string name="display_launch_animation_desc">Visual transition style when opening applications (some devices or system settings may prevent custom animation changes)</string>
+    <string name="display_speed_disabled">Disabled (0x)</string>
+    <string name="display_speed_fast">Fast (0.5x)</string>
+    <string name="display_speed_normal">Normal (1.0x)</string>
+    <string name="display_speed_slow">Slow (1.5x)</string>
+    <string name="display_anim_standard">Standard</string>
+    <string name="display_anim_centre_fade">Centre Fade</string>
+    <string name="display_anim_zoom">Zoom</string>
+    <string name="display_anim_slide">Slide</string>
+    <string name="display_anim_fade">Fade</string>
+    <string name="display_anim_none">None</string>
+    <string name="display_folder_animation_title">Folder Open / Close Animation</string>
+    <string name="display_folder_animation_desc">Motion style when opening and closing dock folders</string>
+    <string name="display_anim_scale">Scale</string>
+    <string name="display_anim_instant">Instant</string>
+    <string name="display_drawer_animation_title">App Drawer Animation</string>
+    <string name="display_drawer_animation_desc">Easing interpolation for opening the App Drawer</string>
+    <string name="display_curve_smooth_spring">Smooth Spring</string>
+    <string name="display_curve_linear_slide">Linear Slide</string>
+    <string name="display_icon_press_animation_title">Icon Press Animation</string>
+    <string name="display_icon_press_animation_desc">Scale down icons momentarily when touched for tactile response</string>
+
+    <!-- Audited App Drawer Spoke & Sliders -->
+    <string name="drawer_search_layout_title">App Drawer Search Layout</string>
+    <string name="drawer_search_bar_bottom">Search Bar (Bottom)</string>
+    <string name="drawer_search_button_top">Search Button (Top)</string>
+    <string name="drawer_page_layout_title">App Drawer Page Layout</string>
+    <string name="drawer_layout_horizontal_short">Horizontal</string>
+    <string name="drawer_layout_vertical_short">Vertical</string>
+    <!-- Short label for vertical alphabetical list layout mode. -->
+    <string name="drawer_layout_list_short">List</string>
+    <string name="drawer_portrait_list_columns">Portrait List Columns</string>
+    <string name="drawer_landscape_list_columns">Landscape List Columns</string>
+    <string name="drawer_portrait_rows">Portrait App Drawer Rows</string>
+    <string name="drawer_portrait_columns">Portrait App Drawer Columns</string>
+    <string name="drawer_landscape_rows">Landscape App Drawer Rows</string>
+    <string name="drawer_landscape_columns">Landscape App Drawer Columns</string>
+
+    <!-- Audited Notifications, Color, & Shortcuts -->
+    <string name="notification_access_enable">Enable Notification Access</string>
+    <string name="notification_manage_system_settings">Manage in System Settings</string>
+    <string name="notification_indicator_hex_color">Notification Indicator Hex Colour</string>
+    <string name="wallpaper_gradient_hex_color">Custom Gradient Tint Hex Colour</string>
+    <!-- %1$s is the target application name. -->
+    <string name="toast_unable_to_open_app">Unable to open %1$s. Application may be updating or disabled.</string>
+    <!-- %1$s is the parent application name. -->
+    <string name="toast_activity_fallback">Unable to launch this specific activity directly; opening %1$s</string>
+    <string name="dialog_edit_website_shortcut">Edit Website Shortcut</string>
+    <string name="shortcut_title_label">Shortcut Title</string>
+    <string name="shortcut_url_label">Website URL (e.g. duckduckgo.com)</string>
+    <string name="shortcut_category_label">Category</string>
+    <string name="shortcut_category_optional">Category (Optional)</string>
+    <!-- %1$s is the shortcut label added to the home screen. -->
+    <string name="toast_shortcut_added_to_home">%1$s added to Home Screen</string>
+    <string name="toast_failed_to_add_shortcut">Failed to add shortcut</string>
+    <string name="dialog_confirm_removal_title">Confirm Removal</string>
+    <!-- %1$s is the app or folder name being removed from the Dock. -->
+    <string name="dialog_confirm_removal_dock_msg">Are you sure you want to remove \'%1$s\' from the Dock?</string>
+    <!-- %1$s is the item name being removed; %2$s is the containing folder name. -->
+    <string name="dialog_confirm_removal_folder_msg">Are you sure you want to remove \'%1$s\' from \'%2$s\'?</string>
+    <string name="dialog_hide_app_title">Hide Application</string>
+    <!-- %1$s is the application name being hidden. -->
+    <string name="dialog_hide_app_msg">Are you sure you want to hide \'%1$s\' from the App Drawer? You can unhide it anytime from Launcher Settings.</string>
+    <string name="dialog_hide_shortcut_title">Hide Website Shortcut</string>
+    <!-- %1$s is the website shortcut title being hidden. -->
+    <string name="dialog_hide_shortcut_msg">Are you sure you want to hide \'%1$s\' from the App Drawer? You can unhide it anytime from Launcher Settings.</string>
+    <!-- Action verb button label to hide a selected item. -->
+    <string name="action_hide">Hide</string>
+    <!-- Action verb button label to remove an item from a container. -->
+    <string name="action_remove">Remove</string>
+    <!-- Action verb button label to assign apps to a category. -->
+    <string name="action_assign">Assign</string>
+    <string name="search_apps_and_websites_placeholder">Search apps &amp; websites…</string>
+
+    <!-- Category Management & Assignment -->
+    <string name="category_management_title">App Category Management</string>
+    <string name="category_create_title">Create App Category</string>
+    <string name="category_name_label">Category Name</string>
+    <string name="category_name_placeholder">e.g. Games, Social, Work</string>
+    <string name="category_add_button">Add Category</string>
+    <!-- Section header displaying total number of app categories (%1$d). -->
+    <plurals name="category_current_header">
+        <item quantity="one">CURRENT CATEGORY (%1$d)</item>
+        <item quantity="other">CURRENT CATEGORIES (%1$d)</item>
+    </plurals>
+    <string name="category_all_uncategorised">All applications are currently uncategorised.</string>
+    <string name="category_move_up">Move Category Up</string>
+    <string name="category_move_down">Move Category Down</string>
+    <string name="category_rename_title">Rename Category</string>
+    <string name="category_delete_action">Delete Category</string>
+    <!-- %1$s is the category name. -->
+    <string name="category_assign_items_title">Assign Items to %1$s</string>
+    <string name="category_assign_items_desc">Check items to add or uncheck to remove</string>
+    <string name="category_no_items_found">No items found</string>
+    <!-- %1$s is the category name assigned to an item. -->
+    <string name="category_in_category_badge">In: %1$s</string>
+    <!-- Short pill badge indicating a website bookmark shortcut. -->
+    <string name="shortcut_web_badge">Web</string>
+
+    <!-- Hidden Apps Management Screen -->
+    <string name="hidden_apps_title">Hidden Apps Management</string>
+    <string name="hidden_apps_subtitle">Hidden items are hidden from the App Drawer, but remain accessible via Search.</string>
+    <string name="hidden_apps_empty">No applications or website shortcuts found.</string>
+    <string name="hidden_apps_section_applications">APPLICATIONS</string>
+    <string name="hidden_apps_section_websites">WEBSITE SHORTCUTS</string>
+    <string name="hidden_apps_section_pinned">PINNED SHORTCUTS</string>
+    <string name="hidden_status_hidden">Hidden from App Drawer</string>
+    <string name="hidden_status_visible">Visible in App Drawer</string>
+    <string name="hidden_icon_desc_hidden">Hidden</string>
+    <string name="hidden_icon_desc_visible">Visible</string>
+    <!-- Count badge showing how many app shortcuts are currently hidden (%1$d). -->
+    <plurals name="hidden_shortcuts_count">
+        <item quantity="one">%1$d hidden</item>
+        <item quantity="other">%1$d hidden</item>
+    </plurals>
+
+    <!-- Website Shortcuts Management Screen -->
+    <string name="website_shortcuts_title">Website Shortcuts Management</string>
+    <string name="website_shortcuts_create_title">Create New Website Shortcut</string>
+    <string name="website_shortcuts_title_placeholder">e.g. Wikipedia</string>
+    <string name="website_shortcuts_url_label">Website URL</string>
+    <string name="website_shortcuts_url_placeholder">e.g. en.wikipedia.org</string>
+    <string name="website_shortcuts_select_category">Select Category</string>
+    <string name="website_shortcuts_icon_colour">Icon Colour</string>
+    <string name="website_shortcuts_colour_selected">Selected</string>
+    <string name="website_shortcuts_add_button">Add Website Shortcut</string>
+    <!-- Section header showing total count of created website shortcuts (%1$d). -->
+    <plurals name="website_shortcuts_existing_header">
+        <item quantity="one">EXISTING WEBSITE (%1$d)</item>
+        <item quantity="other">EXISTING WEBSITES (%1$d)</item>
+    </plurals>
+    <string name="website_shortcuts_empty">No website shortcuts created yet.</string>
+    <string name="website_shortcuts_category_prefix">Category: %1$s</string>
+    <string name="website_shortcuts_edit_url_label">URL</string>
+
+    <!-- Pinned Shortcuts Management Screen -->
+    <string name="pinned_shortcuts_title">Pinned Shortcut Management</string>
+    <!-- Subtitle showing total number of pinned shortcuts (%1$d). -->
+    <plurals name="pinned_shortcuts_total">
+        <item quantity="one">%1$d shortcut total</item>
+        <item quantity="other">%1$d shortcuts total</item>
+    </plurals>
+    <!-- PWAs means Progressive Web Apps; keep acronym intact. -->
+    <string name="pinned_shortcuts_info">Pinned shortcuts and Progressive Web Apps (PWAs) are created when choosing \'Add to Home screen\' in web browsers or other apps. Customise labels, visibility, or remove them here.</string>
+    <string name="pinned_shortcuts_empty_title">No Pinned Shortcuts Yet</string>
+    <string name="pinned_shortcuts_empty_desc">When you choose \'Add to Home screen\' or install a Progressive Web App (PWA) from your web browser, it will appear here and in your App Drawer.</string>
+    <string name="pinned_shortcuts_status_hidden">Hidden</string>
+    <string name="pinned_shortcuts_status_active">Active</string>
+    <string name="pinned_shortcuts_action_unhide">Unhide shortcut</string>
+    <string name="pinned_shortcuts_action_hide">Hide shortcut</string>
+    <string name="pinned_shortcuts_action_edit">Edit label</string>
+    <string name="pinned_shortcuts_action_remove">Remove pinned shortcut</string>
+    <string name="pinned_shortcuts_dialog_edit_title">Edit Shortcut Label</string>
+    <string name="pinned_shortcuts_dialog_edit_desc">Enter a new label for this pinned shortcut:</string>
+    <string name="pinned_shortcuts_dialog_delete_title">Remove Pinned Shortcut</string>
+    <!-- %1$s is the pinned shortcut label being removed. -->
+    <string name="pinned_shortcuts_dialog_delete_desc">Are you sure you want to remove \'%1$s\'? This will unpin the shortcut from the launcher and clear its cached icon.</string>
+
+    <!-- Launcher Appearance Screen -->
+    <string name="settings_appearance_theme_mode_title">Theme Mode</string>
+    <string name="settings_appearance_theme_mode_subtitle">Choose light, dark, or automatic system appearance</string>
+    <!-- Theme mode option that matches the device system theme. -->
+    <string name="theme_mode_system">System</string>
+    <!-- Dark colour theme option. -->
+    <string name="theme_mode_dark">Dark</string>
+    <!-- Light colour theme option. -->
+    <string name="theme_mode_light">Light</string>
+
+    <string name="settings_appearance_notification_bar_style_title">Notification Bar Style</string>
+    <string name="settings_appearance_notification_bar_style_subtitle">Choose light, dark, or automatic icons on Home Screen</string>
+    <string name="status_bar_mode_auto">Auto</string>
+    <string name="status_bar_mode_light_icons">Light Icons</string>
+    <string name="status_bar_mode_dark_icons">Dark Icons</string>
+
+    <string name="settings_appearance_ui_style_title">UI Style</string>
+    <string name="settings_appearance_ui_style_subtitle">Customise corner rounding of UI boxes, menus, and placed widgets</string>
+    <string name="ui_style_rounded">Rounded</string>
+    <string name="ui_style_slightly_rounded">Slightly Rounded</string>
+    <!-- UI style with 90-degree sharp corners. -->
+    <string name="ui_style_square">Square</string>
+    <string name="ui_style_hexagonal">Hexagonal</string>
+    <!-- UI style with organic floral petal-shaped corners. -->
+    <string name="ui_style_petal">Petal</string>
+    <string name="ui_style_desc_rounded">Classic smooth rounded corners for standard UI cards, dialogs, and widgets.</string>
+    <string name="ui_style_desc_slightly_rounded">Modern subtle rounded corners with clean, compact edges.</string>
+    <string name="ui_style_desc_square">Sharp architectural 90-degree corners for a crisp, minimalist look.</string>
+    <string name="ui_style_desc_hexagonal">Geometric cut corners with angled chamfers for a futuristic aesthetic.</string>
+    <string name="ui_style_desc_petal">Organic floral curves with soft asymmetric petal corners.</string>
+
+    <string name="settings_appearance_enable_system_wallpaper_title">Enable System Wallpaper</string>
+    <string name="settings_appearance_enable_system_wallpaper_subtitle_dark">Display system Android wallpaper on Home Screen in dark mode</string>
+    <string name="settings_appearance_enable_system_wallpaper_subtitle_light">Display system Android wallpaper on Home Screen in light mode</string>
+    <string name="settings_appearance_background_colour_title">Background Colour</string>
+    <string name="settings_appearance_background_colour_dark_title">Background Colour (Dark Mode)</string>
+    <string name="settings_appearance_background_colour_light_title">Background Colour (Light Mode)</string>
+    <string name="settings_appearance_background_colour_subtitle">Solid colour behind Home Screen, settings sections, and App Drawer</string>
+    <string name="settings_appearance_dark_presets">Dark Presets</string>
+    <string name="settings_appearance_light_presets">Light Presets</string>
+    <!-- Hex refers to hexadecimal CSS colour notation (e.g. #RRGGBB). -->
+    <string name="settings_appearance_custom_dark_bg_hex">Custom Dark Background Hex</string>
+    <string name="settings_appearance_custom_light_bg_hex">Custom Light Background Hex</string>
+
+    <string name="settings_appearance_accent_colour_title">Accent Colour</string>
+    <string name="settings_appearance_accent_colour_dark_title">Theme Accent Colour (Dark Mode)</string>
+    <string name="settings_appearance_accent_colour_light_title">Theme Accent Colour (Light Mode)</string>
+    <string name="settings_appearance_accent_colour_subtitle">Provides accent colour for highlights, buttons, indicators, and search</string>
+    <string name="settings_appearance_dark_accent_presets">Dark Accent Presets</string>
+    <string name="settings_appearance_light_accent_presets">Light Accent Presets</string>
+    <string name="settings_appearance_custom_dark_accent_hex">Custom Dark Accent Hex Colour</string>
+    <string name="settings_appearance_custom_light_accent_hex">Custom Light Accent Hex Colour</string>
+
+    <string name="settings_appearance_top_gradient_tint_title">Top Gradient Tint</string>
+    <string name="settings_appearance_top_gradient_tint_subtitle">Apply a semi-transparent gradient tint behind notification bar to ensure system icons remain clearly legible</string>
+    <string name="settings_appearance_gradient_tint_colour_title">Top Gradient Tint Colour</string>
+    <string name="settings_appearance_gradient_tint_colour_subtitle">Choose preset swatch or custom hex colour for the notification gradient</string>
+    <string name="settings_appearance_custom_gradient_tint_hex">Custom Gradient Tint Hex Colour</string>
+
+    <!-- Icon & Label Appearance Screen -->
+    <string name="settings_icon_adaptive_icons_title">Adaptive Icons</string>
+    <string name="settings_icon_adaptive_icons_subtitle">Format supporting application icons into adaptive layers</string>
+    <string name="settings_icon_shape_title">Icon Shape</string>
+    <string name="settings_icon_shape_subtitle">Applied to adaptive app icons, folder icons, and website shortcuts</string>
+    <string name="icon_shape_squircle">Squircle</string>
+    <string name="icon_shape_circle">Circle</string>
+    <string name="icon_shape_rounded_square">Rounded Square</string>
+    <string name="icon_shape_hexagon">Hexagon</string>
+    <!-- Floral 5-petal icon mask shape. -->
+    <string name="icon_shape_flower">Flower</string>
+    <string name="icon_shape_teardrop">Teardrop</string>
+    <!-- 4-sided square icon mask shape. -->
+    <string name="icon_shape_square">Square</string>
+    <!-- Device default icon shape. -->
+    <string name="icon_shape_system">System</string>
+    <string name="settings_icon_reshape_legacy_title">Reshape Legacy Icons</string>
+    <string name="settings_icon_reshape_legacy_subtitle">Reshape legacy icons that do not support adaptive icons to match the chosen icon shape</string>
+    <string name="settings_icon_themed_icons_title">Themed Icons</string>
+    <string name="settings_icon_themed_icons_subtitle">Tint adaptive icons to match launcher accent colour theme</string>
+    <string name="settings_icon_size_title">Icon Size</string>
+    <string name="settings_icon_label_font_size_title">Icon Label Font Size</string>
+    <string name="settings_icon_dock_labels_title">Dock Icon Labels</string>
+    <string name="settings_icon_dock_labels_subtitle">Display application or shortcut names in the Dock</string>
+    <string name="settings_icon_drawer_labels_title">App Drawer Icon Labels</string>
+    <string name="settings_icon_drawer_labels_subtitle">Display application or shortcut names in the App Drawer</string>
+    <string name="settings_icon_label_wrapping_title">Icon Label Text Wrapping</string>
+    <string name="settings_icon_label_wrapping_subtitle">Allow icon labels to wrap onto multiple lines or restrict to a single row</string>
+    <string name="settings_icon_saturation_title">Global Icon Saturation</string>
+    <string name="settings_icon_saturation_subtitle">Adjust global saturation for all icons (0% = Greyscale)</string>
+    <string name="settings_icon_colour_theme_title">Icon Colour Theme</string>
+    <!-- RGB refers to Red, Green, and Blue colour channels. -->
+    <string name="settings_icon_colour_theme_subtitle">Apply colour filter to all launcher app icons by individual RGB channels</string>
+    <string name="settings_icon_red_channel_title">Red Channel Saturation</string>
+    <string name="settings_icon_green_channel_title">Green Channel Saturation</string>
+    <string name="settings_icon_blue_channel_title">Blue Channel Saturation</string>
+    <string name="settings_icon_hue_shift_title">Icon Hue Shift</string>
+    <string name="settings_icon_hue_shift_subtitle">Adjust colour hue across all application and website shortcut icons</string>
+    <string name="settings_icon_preview_title">Icon Preview</string>
+
+    <!-- Notification Indicators Screen -->
+    <string name="settings_notif_section_system_permission">SYSTEM PERMISSION</string>
+    <string name="settings_notif_access_granted_title">Notification Access Granted</string>
+    <string name="settings_notif_access_required_title">Notification Access Required</string>
+    <!-- Keep "DMR Launcher" brand name untranslated. -->
+    <string name="settings_notif_access_granted_subtitle">DMR Launcher has permission to check active notifications. Tap here to open system settings.</string>
+    <!-- Keep "DMR Launcher" brand name untranslated. -->
+    <string name="settings_notif_access_required_subtitle">Grant DMR Launcher notification listener access in Android Settings to display notification indicators.</string>
+    <string name="settings_notif_access_enable_button">Enable Notification Access</string>
+    <string name="settings_notif_access_manage_button">Manage in System Settings</string>
+
+    <string name="settings_notif_section_indicators">NOTIFICATION INDICATORS</string>
+    <string name="settings_notif_enable_title">App Icon Notification Indicators</string>
+    <string name="settings_notif_enable_subtitle">Display notification indicator on icons of applications with unread notifications</string>
+    <string name="settings_notif_drawer_title">Show in App Drawer</string>
+    <string name="settings_notif_drawer_subtitle">Display notification indicators in the App Drawer</string>
+    <string name="settings_notif_context_menu_title">Context Menu Notification Toggle</string>
+    <string name="settings_notif_context_menu_subtitle">Display a toggle option in App Drawer long-press menus to ignore notification indicators for specific apps</string>
+
+    <string name="settings_notif_section_per_app">PER-APP NOTIFICATION INDICATORS</string>
+    <string name="settings_notif_manage_per_app_title">Manage App Notification Indicators</string>
+    <string name="settings_notif_per_app_all_active">All applications show notification indicators</string>
+    <!-- Subtitle showing how many apps have notification indicators ignored (%1$d). -->
+    <plurals name="settings_notif_per_app_ignored_count">
+        <item quantity="one">%1$d application currently ignored</item>
+        <item quantity="other">%1$d applications currently ignored</item>
+    </plurals>
+
+    <string name="settings_notif_section_style">INDICATOR STYLE</string>
+    <string name="settings_notif_style_title">Display Style</string>
+    <string name="settings_notif_style_subtitle">Choose between a top-right corner dot or a border outline around the icon</string>
+    <string name="settings_notif_style_dot_title">Corner Dot</string>
+    <string name="settings_notif_style_dot_subtitle">Badge on top-right</string>
+    <string name="settings_notif_style_outline_title">Icon Outline</string>
+    <string name="settings_notif_style_outline_subtitle">Full perimeter border</string>
+
+    <string name="settings_notif_section_outline_size_anim">OUTLINE THICKNESS &amp; ANIMATION</string>
+    <string name="settings_notif_section_dot_size_anim">DOT SIZE &amp; ANIMATION</string>
+    <string name="settings_notif_outline_thickness_title">Outline Thickness</string>
+    <string name="settings_notif_dot_size_title">Indicator Dot Size</string>
+    <string name="settings_notif_outline_thickness_subtitle">Adjust the border outline thickness around app icons</string>
+    <string name="settings_notif_dot_size_subtitle">Adjust the size scale of notification indicator dots on app icons</string>
+    <string name="settings_notif_pulse_title">Breathing Pulse Animation</string>
+    <string name="settings_notif_pulse_outline_subtitle">Gently pulse the outline stroke and glow to make notifications more visible</string>
+    <string name="settings_notif_pulse_dot_subtitle">Slightly scale dot up and down in a gentle breathing pulse to make notifications more visible</string>
+
+    <string name="settings_notif_section_colour">INDICATOR COLOUR</string>
+    <string name="settings_notif_colour_title">Indicator Colour</string>
+    <string name="settings_notif_colour_subtitle">Select the colour used for the notification indicator (applies to Dot and Outline)</string>
+    <!-- Preset swatch colour name. -->
+    <string name="colour_red">Red</string>
+    <!-- Uses the user's selected launcher theme accent colour. -->
+    <string name="colour_accent">Accent</string>
+    <string name="colour_indigo">Indigo</string>
+    <string name="colour_cyan">Cyan</string>
+    <string name="colour_emerald">Emerald</string>
+    <string name="colour_amber">Amber</string>
+    <string name="colour_rose">Rose</string>
+    <!-- Preset swatch colour name. -->
+    <string name="colour_white">White</string>
+    <string name="settings_notif_hex_colour_label">Notification Indicator Hex Colour</string>
+
+    <string name="settings_notif_section_preview">INDICATOR PREVIEW</string>
+    <string name="settings_notif_preview_app_label">Preview App</string>
+
+    <string name="settings_notif_section_filters">NOTIFICATION TYPE FILTERS</string>
+    <string name="settings_notif_filter_messages_title">Messages &amp; Conversations</string>
+    <string name="settings_notif_filter_messages_subtitle">Display indicators for chat messages, SMS, and direct conversations</string>
+    <string name="settings_notif_filter_calls_title">Phone &amp; Voicemail Calls</string>
+    <string name="settings_notif_filter_calls_subtitle">Display indicators for incoming and missed calls</string>
+    <string name="settings_notif_filter_media_title">Playing Media</string>
+    <string name="settings_notif_filter_media_subtitle">Display indicators for active music, podcasts, and media playback</string>
+    <string name="settings_notif_filter_system_title">System &amp; Status Alerts</string>
+    <string name="settings_notif_filter_system_subtitle">Display indicators for system events, background services, navigation, and location alerts</string>
+    <string name="settings_notif_filter_silent_title">Silent &amp; Low-Priority Notifications</string>
+    <string name="settings_notif_filter_silent_subtitle">Display indicators for minimised, silent, or low-priority notifications</string>
+    <string name="settings_notif_filter_ongoing_title">Ongoing &amp; Persistent Notifications</string>
+    <string name="settings_notif_filter_ongoing_subtitle">Display indicators for ongoing, foreground, or non-dismissible notifications</string>
+    <string name="settings_notif_filter_other_title">Other App Notifications</string>
+    <string name="settings_notif_filter_other_subtitle">Display indicators for general notifications from all other applications</string>
+
+    <!-- Set Up Your Dock First-Launch Dialogue -->
+    <string name="dock_setup_dialog_title">Set Up Your Dock</string>
+    <string name="dock_setup_dialog_message">Would you like DMR Launcher to pre-populate your dock with standard default apps (Phone, Messages, Browser, Camera), or would you prefer starting with a completely empty dock?</string>
+    <string name="dock_setup_action_populate">Populate Default Apps</string>
+    <string name="dock_setup_action_keep_empty">Keep Empty Dock</string>
+    <string name="dock_setup_icon_content_description">Dock setup icon</string>
+
+    <!-- Dock Slot Configuration & Picker Dialogues -->
+    <string name="dock_item_generic_label">this item</string>
+    <string name="dock_dialog_rename_folder_title">Rename Folder</string>
+    <string name="dock_dialog_folder_name_label">Folder Name</string>
+    <string name="dock_dialog_create_folder_title">Create Dock Folder</string>
+    <string name="dock_dialog_create_folder_hint">Folder Name (e.g. Work, Social)</string>
+    <string name="dock_dialog_create_folder_action">Create Folder</string>
+    <string name="dock_default_folder_name">Folder</string>
+    <!-- 1-based dock slot number (%1$d). -->
+    <string name="dock_slot_add_shortcut_cd">Add shortcut to Dock slot %1$d</string>
+    <!-- %1$d is the 1-based dock slot number. -->
+    <string name="dock_add_to_slot_format">Add to Dock Slot %1$d</string>
+    <string name="dock_add_shortcut_subtitle">Full list of installed applications &amp; website shortcuts</string>
+    <string name="dock_search_shortcuts_placeholder">Search apps &amp; shortcuts…</string>
+
+    <!-- Dock & Home Context Menu Strings -->
+    <string name="context_menu_dock_options">Dock Options</string>
+    <string name="context_menu_home_options">Home Screen Options</string>
+    <string name="context_menu_open_folder">Open Folder</string>
+    <string name="context_menu_rename_folder">Rename Folder</string>
+    <!-- %1$s is the target folder name. -->
+    <string name="context_menu_add_to_folder_format">Add to Folder (%1$s)</string>
+    <string name="context_menu_rearrange_folder">Rearrange Folder</string>
+    <string name="context_menu_remove_folder_from_dock">Remove Folder from Dock</string>
+    <string name="context_menu_launcher_settings">Launcher Settings</string>
+    <string name="context_menu_open_app">Open App</string>
+    <string name="context_menu_open_shortcut">Open Shortcut</string>
+    <string name="context_menu_open_website">Open Website</string>
+    <string name="context_menu_rename_shortcut">Rename Shortcut</string>
+    <string name="context_menu_shortcuts_header">Shortcuts</string>
+    <string name="context_menu_hide_shortcut_cd">Hide shortcut</string>
+    <string name="context_menu_app_info">App Info</string>
+    <string name="context_menu_create_folder_dock">Create Folder at this Dock Location</string>
+    <string name="context_menu_add_shortcut_dock">Add Shortcut to Dock</string>
+    <string name="context_menu_widget_configuration">Widget Configuration</string>
+    <string name="context_menu_widget_options">Widget Options</string>
+    <string name="context_menu_add_widget">Add Widget</string>
+    <string name="context_menu_wallpaper_settings">Wallpaper Settings</string>
+    <string name="dialog_rename_shortcut_title">Rename Shortcut</string>
+    <string name="dialog_rename_shortcut_label">Shortcut Name</string>
+    <string name="dialog_rename_app_title">Rename App</string>
+    <string name="dialog_rename_app_label">App Name</string>
+    <!-- %1$s is the original system application name. -->
+    <string name="dialog_rename_app_original_format">Original name: %1$s</string>
+
+    <!-- App Drawer Icon Context Menu & Overlays -->
+    <string name="context_menu_rename_app">Rename App</string>
+    <string name="context_menu_create_new_category">Create New Category</string>
+    <string name="context_menu_enable_notif_indicators">Enable Notification Indicators</string>
+    <string name="context_menu_disable_notif_indicators">Disable Notification Indicators</string>
+    <string name="context_menu_hide_app">Hide App</string>
+    <string name="context_menu_uninstall_app">Uninstall App</string>
+    <string name="context_menu_edit_website_shortcut">Edit Website Shortcut</string>
+    <string name="context_menu_hide_shortcut">Hide Shortcut</string>
+    <string name="context_menu_remove_website_shortcut">Remove Website Shortcut</string>
+    <string name="context_menu_remove_pinned_shortcut">Remove Pinned Shortcut</string>
+    <string name="category_dialog_name_placeholder_example">e.g. Games, Finance</string>
+    <string name="shortcut_category_select_cd">Select Category</string>
+    <string name="app_drawer_title">App Drawer</string>
+    <string name="drawer_category_move_left">Move Left</string>
+    <string name="drawer_category_move_right">Move Right</string>
+    <string name="drawer_category_assign_items">Assign Items</string>
+    <string name="drawer_category_delete_category">Delete Category</string>
+    <string name="drawer_category_name_label">Category Name</string>
+    <string name="context_menu_reset_shortcuts">Reset App Shortcuts</string>
+    <!-- %1$s is the application name whose shortcuts were reset. -->
+    <string name="toast_shortcuts_reset">App shortcuts reset for %1$s</string>
+    <string name="add_to_folder_title">Add to Folder</string>
+    <!-- Folder picker subtitle: %1$s is folder name, %2$d is the count of selected items. Keep the bullet separator. -->
+    <plurals name="add_to_folder_subtitle">
+        <item quantity="one">%1$s • %2$d selected</item>
+        <item quantity="other">%1$s • %2$d selected</item>
+    </plurals>
+    <string name="add_to_folder_search_placeholder">Search applications &amp; shortcuts...</string>
+    <string name="action_clear_search">Clear search</string>
+    <!-- Count of available applications/shortcuts shown in the folder picker header (%1$d). -->
+    <plurals name="add_to_folder_items_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <string name="action_select_all">Select All</string>
+    <string name="action_deselect_all">Deselect All</string>
+    <string name="add_to_folder_no_matches">No matching applications or shortcuts found.</string>
+    <string name="add_to_folder_already_in_folder">Already in folder</string>
+    <!-- %1$s is the website URL or host shown beneath the shortcut title. -->
+    <string name="add_to_folder_website_shortcut_format">Website Shortcut • %1$s</string>
+    <!-- Confirm button label displaying how many items will be added (%1$d). -->
+    <plurals name="add_to_folder_add_count">
+        <item quantity="one">Add (%1$d)</item>
+        <item quantity="other">Add (%1$d)</item>
+    </plurals>
+    <string name="folder_add_apps_cd">Add apps to folder</string>
+    <string name="folder_rearrange_apps_cd">Rearrange apps</string>
+    <string name="folder_close_cd">Close folder</string>
+    <string name="folder_empty_message">Folder is empty.</string>
+    <string name="rearrange_folder_title">Edit Folder Layout</string>
+    <!-- Subtitle in folder reorder dialog: %1$s is folder name, %2$d is the count of icons in the folder. -->
+    <plurals name="rearrange_folder_subtitle">
+        <item quantity="one">%1$s • %2$d icon</item>
+        <item quantity="other">%1$s • %2$d icons</item>
+    </plurals>
+    <string name="rearrange_folder_instructions">Press and hold any icon to drag it, or use the arrows to rearrange.</string>
+    <string name="rearrange_folder_save_layout">Save Layout</string>
+    <string name="rearrange_folder_confirm_title">Confirm New Layout</string>
+    <!-- %1$s is the folder name. -->
+    <string name="rearrange_folder_confirm_message">Are you sure you want to save the new icon order for \'%1$s\'?</string>
+    <string name="rearrange_folder_hold_and_drag_cd">Hold and drag</string>
+    <string name="rearrange_folder_move_earlier_cd">Move earlier</string>
+    <string name="rearrange_folder_move_later_cd">Move later</string>
+    <string name="rearrange_folder_drop_here">Drop here</string>
+    <string name="rearrange_folder_moving_cd">Moving</string>
+    <string name="widget_default_label">Widget</string>
+    <!-- Option indicating no widget is currently selected. -->
+    <string name="widget_none">None</string>
+    <string name="widget_selection_icon_cd">Widgets</string>
+    <string name="widget_selection_title">Select Widget</string>
+    <string name="widget_current_active">Current Active Widget</string>
+    <string name="widget_search_placeholder">Search widgets or apps...</string>
+    <!-- Section header displaying total installed system and app widgets (%1$d). -->
+    <plurals name="widget_installed_count">
+        <item quantity="one">Installed System &amp; App Widget (%1$d)</item>
+        <item quantity="other">Installed System &amp; App Widgets (%1$d)</item>
+    </plurals>
+    <string name="widget_selected_cd">Selected</string>
+    <!-- %1$s is the widget name being previewed. -->
+    <string name="widget_preview_cd">Preview of %1$s</string>
+    <!-- %1$s is the widget title or default label. -->
+    <string name="widget_options_title">Widget Options (%1$s)</string>
+    <string name="widget_options_title_generic">Widget Options</string>
+    <!-- Subtitle showing active layout name (%1$s) and count of bound widgets (%2$d). -->
+    <plurals name="widget_options_subtitle_count">
+        <item quantity="one">%1$s • %2$d widget</item>
+        <item quantity="other">%1$s • %2$d widgets</item>
+    </plurals>
+    <string name="widget_layout_section_label">Widget Layout:</string>
+    <string name="widget_layout_single">Single</string>
+    <string name="widget_layout_carousel">Carousel</string>
+    <string name="widget_layout_stacked">Stacked</string>
+    <string name="widget_layout_side_by_side">Side-by-Side</string>
+    <string name="widget_layout_grid_2x2">2×2 Grid</string>
+    <string name="widget_layout_grid_1_plus_2">1+2 Grid</string>
+    <string name="widget_layout_desc_single">Displays a single widget on your Home Screen.</string>
+    <string name="widget_layout_desc_carousel">Swipe horizontally between full-size widgets. Up to 8 pages.</string>
+    <string name="widget_layout_desc_stacked">Stacks up to 4 widgets vertically.</string>
+    <string name="widget_layout_desc_side_by_side">Places 2 widgets side-by-side across two equal columns.</string>
+    <string name="widget_layout_desc_grid_2x2">Arranges up to 4 widgets in a balanced 2×2 grid.</string>
+    <string name="widget_layout_desc_grid_1_plus_2">Places 1 large widget above 2 smaller widgets below (up to 3).</string>
+    <string name="widget_disable_swipes_title">Disable Launcher Swipes on Widgets</string>
+    <string name="widget_disable_swipes_desc">Stops Search and App Drawer swipes from triggering when starting inside a widget.</string>
+    <string name="widget_disable_swipes_locked_carousel">Automatically enabled when Carousel layout is active.</string>
+    <string name="widget_hide_carousel_indicator_title">Hide Carousel Page Indicator</string>
+    <string name="widget_hide_carousel_indicator_desc">Hides the dot page indicator below the widget carousel.</string>
+    <string name="widget_manage_section_title">Manage Widgets</string>
+    <string name="widget_add_another">Add Widget</string>
+    <string name="widget_none_added_hint">No widgets added yet. Tap Add Widget to place one in this layout.</string>
+    <!-- Accessibility description for Carousel page indicator: %1$d is current page, %2$d is total pages. -->
+    <string name="widget_carousel_page_cd">Widget page %1$d of %2$d</string>
+    <!-- 1-based slot number (%1$d) for widget lists. -->
+    <string name="widget_slot_numbered">Slot %1$d</string>
+    <!-- 1-based page number (%1$d) for Carousel widget items. -->
+    <string name="widget_slot_carousel_page">Page %1$d</string>
+    <string name="widget_slot_primary_top">Primary (Top)</string>
+    <string name="widget_slot_bottom_left">Bottom Left</string>
+    <string name="widget_slot_bottom_right">Bottom Right</string>
+    <string name="widget_slot_left">Left Column</string>
+    <string name="widget_slot_right">Right Column</string>
+    <string name="widget_slot_top_left">Top Left</string>
+    <string name="widget_slot_top_right">Top Right</string>
+    <string name="widget_slot_hidden_in_layout">Saved (not shown in current layout)</string>
+    <string name="widget_move_up_cd">Move widget earlier</string>
+    <string name="widget_move_down_cd">Move widget later</string>
+    <string name="widget_remove_all">Remove All Widgets</string>
+    <string name="widget_picker_adding_mode">Adding a new widget</string>
+    <!-- %1$s is the label of the widget slot being replaced. -->
+    <string name="widget_picker_replacing_mode">Replacing widget: %1$s</string>
+    <!-- %1$d is grid columns, %2$d is grid rows. -->
+    <string name="widget_size_cells_format">%1$d×%2$d cells</string>
+    <string name="widget_configurable_badge">Configurable</string>
+    <string name="widget_placement_position">Placement Position:</string>
+    <!-- Vertical alignment position near the top of the home screen. -->
+    <string name="widget_position_top">Top</string>
+    <!-- Vertical alignment position in the middle of the home screen. -->
+    <string name="widget_position_centre">Centre</string>
+    <!-- Vertical alignment position near the bottom of the home screen. -->
+    <string name="widget_position_bottom">Bottom</string>
+    <string name="widget_padding_label">Widget Padding:</string>
+    <!-- Small horizontal padding size around a widget. -->
+    <string name="widget_padding_small">Small</string>
+    <!-- Medium horizontal padding size around a widget. -->
+    <string name="widget_padding_medium">Medium</string>
+    <!-- Large horizontal padding size around a widget. -->
+    <string name="widget_padding_large">Large</string>
+    <!-- %1$d is the numeric height value; keep "dp" (density-independent pixels) unit suffix intact. -->
+    <string name="widget_height_dp">Widget Height: %1$d dp</string>
+    <string name="widget_height_title">Widget Height</string>
+    <string name="widget_config_live_preview_title">Live Preview</string>
+    <string name="widget_config_live_preview_empty">No widgets configured yet</string>
+    <string name="widget_config_live_preview_empty_hint">Add a widget below to see layout, placement, and size updates live.</string>
+    <!-- Live preview summary badge: %1$s is active layout name, %2$s is placement position, %3$d is widget height in dp. -->
+    <string name="widget_config_preview_meta_format">%1$s • %2$s • %3$d dp</string>
+    <string name="widget_replace">Replace Widget</string>
+    <string name="widget_configure">Configure Widget</string>
+    <string name="widget_remove">Remove Widget</string>
+    <string name="third_party_widget_change_cd">Change Widget</string>
+    <string name="third_party_widget_weather_cd">Weather</string>
+    <!-- Weather condition displayed inside sample weather widget. -->
+    <string name="third_party_widget_sunny">Sunny</string>
+    <string name="third_party_widget_search_placeholder">Search web or device...</string>
+    <string name="third_party_widget_voice_search_cd">Voice Search</string>
+    <string name="third_party_widget_calendar_cd">Calendar</string>
+    <string name="third_party_widget_upcoming_schedule">Upcoming Schedule</string>
+    <!-- Label referring to today's date in the calendar widget preview. -->
+    <string name="third_party_widget_today">Today</string>
+    <string name="third_party_widget_sample_event_title">Team Planning Session</string>
+    <string name="third_party_widget_sample_event_time">14:00 - 15:00 • Conference Room B</string>
+    <string name="third_party_widget_music_cd">Music</string>
+    <string name="third_party_widget_sample_track_title">Chill Waves &amp; Beats</string>
+    <string name="third_party_widget_sample_track_artist">Lofi Ambient Artist</string>
+    <!-- Media playback button: skip to previous track. -->
+    <string name="third_party_widget_previous_cd">Previous</string>
+    <!-- Media playback button: play or pause current track. -->
+    <string name="third_party_widget_play_pause_cd">Play/Pause</string>
+    <!-- Media playback button: skip to next track. -->
+    <string name="third_party_widget_next_cd">Next</string>
+    <string name="third_party_widget_active_window">Active Widget Window</string>
+    <string name="third_party_widget_battery">Battery</string>
+    <!-- Label for current operational state of a widget. -->
+    <string name="third_party_widget_status">Status</string>
+    <!-- State indicating the widget window is running/active. -->
+    <string name="third_party_widget_status_active">Active</string>
+    <!-- Label for widget display mode row. -->
+    <string name="third_party_widget_mode">Mode</string>
+    <!-- State indicating real-time widget updates are active. -->
+    <string name="third_party_widget_mode_live">Live</string>
+    <string name="third_party_widget_picker_title">Select Installed Widget</string>
+    <string name="third_party_widget_picker_subtitle">Choose from 3rd-party widgets installed on your device:</string>
+    <string name="third_party_widget_remove_empty">Remove Widget (Empty)</string>
+    <string name="pin_shortcut_title">Add to Home Screen</string>
+    <!-- %1$s is the host application requesting to pin a shortcut. -->
+    <string name="pin_shortcut_from_app">From %1$s</string>
+    <!-- Keep "DMR Launcher OSS" brand name untranslated. -->
+    <string name="pin_shortcut_description">Add this shortcut to DMR Launcher OSS for quick access from your Home Screen, folders, and search.</string>
+    <!-- %1$s is the category or tab name (e.g. "Work" or "Uncategorised"). -->
+    <string name="drawer_empty_category_format">No applications in %1$s.</string>
+    <string name="drawer_empty_category">No applications in this category.</string>
+    <string name="dock_swipe_up_open_drawer_cd">Swipe up to open App Drawer</string>
+
+    <!-- In-App Settings Search Catalog Titles, Descriptions & Comma-Separated Keywords -->
+    <string name="search_catalog_hub_title">Launcher Settings</string>
+    <!-- Keep "DMR Launcher" brand name untranslated. -->
+    <string name="search_catalog_hub_desc">Open main DMR Launcher configuration hub</string>
+    <!-- Comma-separated search keywords for Launcher Settings; preserve commas between terms. Keep "dmr". -->
+    <string name="search_catalog_hub_keywords">settings, preferences, config, options, setup, dmr</string>
+    <string name="search_catalog_tutorial_title">Interactive Tutorial</string>
+    <!-- Keep "DMR Launcher" brand name untranslated. -->
+    <string name="search_catalog_tutorial_desc">Launch the step-by-step DMR Launcher feature walkthrough</string>
+    <!-- Comma-separated search keywords for Interactive Tutorial; preserve commas between terms. -->
+    <string name="search_catalog_tutorial_keywords">tutorial, help, guide, onboarding, walkthrough, tips, intro, welcome</string>
+    <string name="search_catalog_appearance_title">Launcher Appearance Settings</string>
+    <string name="search_catalog_appearance_desc">Change theme mode, UI style (corner rounding), wallpaper colour, gradient tint</string>
+    <!-- Comma-separated search keywords for Launcher Appearance; preserve commas between terms. Keep "amoled" and "oled". -->
+    <string name="search_catalog_appearance_keywords">appearance, launcher appearance, ui style, style, corner, corners, rounded, square, hexagonal, wallpaper, colour, color, theme, dark, light, amoled, background, gradient, tint, oled</string>
+    <string name="search_catalog_categories_title">App Categories Manager</string>
+    <string name="search_catalog_categories_desc">Organise, reorder, rename and assign apps into custom categories</string>
+    <!-- Comma-separated search keywords for App Categories Manager; preserve commas between terms. -->
+    <string name="search_catalog_categories_keywords">category, categories, group, folder, organise, organize, tabs, sections</string>
+    <string name="search_catalog_website_shortcuts_title">Website Shortcuts Manager</string>
+    <string name="search_catalog_website_shortcuts_desc">Create and manage quick website bookmarks in app drawer &amp; dock</string>
+    <!-- Comma-separated search keywords for Website Shortcuts Manager; preserve commas between terms. -->
+    <string name="search_catalog_website_shortcuts_keywords">website, shortcuts, web, url, bookmark, link, browser, internet</string>
+    <string name="search_catalog_pinned_shortcuts_title">Pinned Shortcuts Manager</string>
+    <string name="search_catalog_pinned_shortcuts_desc">Manage Home Screen shortcuts and Progressive Web Apps</string>
+    <!-- Comma-separated search keywords for Pinned Shortcuts Manager; preserve commas between terms. Keep "pwa". -->
+    <string name="search_catalog_pinned_shortcuts_keywords">pinned, shortcuts, pwa, progressive, web, home, links, add to home</string>
+    <string name="search_catalog_hidden_apps_title">Hidden Applications</string>
+    <string name="search_catalog_hidden_apps_desc">Manage hidden applications and web shortcuts protected with PIN</string>
+    <!-- Comma-separated search keywords for Hidden Applications; preserve commas between terms. -->
+    <string name="search_catalog_hidden_apps_keywords">hidden, hide, private, lock, pin, protect, secret, apps</string>
+    <string name="search_catalog_notification_indicators_title">Notification Indicators Settings</string>
+    <string name="search_catalog_notification_indicators_desc">Configure notification dot badges and excluded application lists</string>
+    <!-- Comma-separated search keywords for Notification Indicators Settings; preserve commas between terms. -->
+    <string name="search_catalog_notification_indicators_keywords">notification, badge, dot, indicator, alerts, unread, notifications</string>
+    <string name="search_catalog_app_notification_exclusions_title">App Notification Exclusions</string>
+    <string name="search_catalog_app_notification_exclusions_desc">Toggle specific applications to show or ignore notification dots</string>
+    <!-- Comma-separated search keywords for App Notification Exclusions; preserve commas between terms. -->
+    <string name="search_catalog_app_notification_exclusions_keywords">notification, ignore, exclude, apps, whitelist, blacklist</string>
+    <string name="search_catalog_icon_appearance_title">Icon Appearance Settings</string>
+    <string name="search_catalog_icon_appearance_desc">Customise icon scale, shape, label font size, single-line labels</string>
+    <!-- Comma-separated search keywords for Icon Appearance Settings; preserve commas between terms. -->
+    <string name="search_catalog_icon_appearance_keywords">icon, size, scale, shape, adaptive, label, font, circle, squircle, teardrop, square, colour, color, greyscale, grayscale, customise, customize</string>
+    <string name="search_catalog_dock_layout_title">Dock Layout Settings</string>
+    <string name="search_catalog_dock_layout_desc">Configure home dock rows, slots, widgets, app names, padding</string>
+    <!-- Comma-separated search keywords for Dock Layout Settings; preserve commas between terms. -->
+    <string name="search_catalog_dock_layout_keywords">dock, home, rows, slots, bottom, bar, padding, indicator</string>
+    <string name="search_catalog_widget_config_title">Widget Configuration</string>
+    <string name="search_catalog_widget_config_desc">Preview widgets live, choose multi-widget layouts, reorder, and adjust sizing</string>
+    <!-- Comma-separated search keywords for Widget Configuration; preserve commas between terms. -->
+    <string name="search_catalog_widget_config_keywords">widget, widgets, layout, carousel, stacked, grid, side-by-side, height, padding, placement, swipe, preview</string>
+    <string name="search_catalog_drawer_layout_title">App Drawer Layout Settings</string>
+    <string name="search_catalog_drawer_layout_desc">Customise drawer columns, alphabetical index, search bar placement</string>
+    <!-- Comma-separated search keywords for App Drawer Layout Settings; preserve commas between terms. -->
+    <string name="search_catalog_drawer_layout_keywords">drawer, columns, alphabetical, index, grid, search, bar, scroll, customise, customize</string>
+    <string name="search_catalog_search_title">Search Bar Settings</string>
+    <string name="search_catalog_search_desc">Enable swipe-to-search, search history quantity, web search engines</string>
+    <!-- Comma-separated search keywords for Search Bar Settings; preserve commas between terms. Keep search engine brand names intact. -->
+    <string name="search_catalog_search_keywords">search, history, engine, google, duckduckgo, bing, ecosia, startpage, query, behaviour, behavior</string>
+    <string name="search_catalog_display_behaviour_title">Display &amp; Behaviour Settings</string>
+    <!-- OLED refers to display panel technology and should stay uppercase. -->
+    <string name="search_catalog_display_behaviour_desc">Manage animations, transition curves, orientation lock, OLED burn-in protection</string>
+    <!-- Comma-separated search keywords for Display & Behaviour Settings; preserve commas between terms. Keep "oled". -->
+    <string name="search_catalog_display_behaviour_keywords">animation, speed, curve, orientation, portrait, landscape, burn-in, oled, pixel, shift, display, behaviour, behavior, centre, center</string>
+
+    <string name="search_history_direct_url">Direct Website URL</string>
+    <string name="search_history_web_search">Web Search</string>
+    <string name="search_history_app_shortcut">App Shortcut</string>
+    <string name="search_history_remove_cd">Remove from history</string>
+    <string name="search_filter_history">Search History</string>
+    <string name="search_filter_apps">Apps</string>
+    <string name="search_filter_app_shortcuts">App Shortcuts</string>
+    <string name="search_filter_launcher_settings">Launcher Settings</string>
+    <string name="search_filter_device_settings">Device Settings</string>
+    <string name="search_filter_app_activities">App Activities</string>
+    <string name="search_filter_web_search">Web Search</string>
+    <!-- Screen reader description for a selected search category chip; %1$s is the filter category name. -->
+    <string name="search_filter_enabled_cd">%1$s enabled</string>
+    <!-- Accessibility description for a navigation chevron on a settings list row. -->
+    <string name="settings_navigate_cd">Navigate</string>
+    <string name="settings_slider_decrease">Decrease</string>
+    <string name="settings_slider_increase">Increase</string>
+    <!-- Accessibility label for slider decrease button; %1$s is the setting name. -->
+    <string name="settings_slider_decrease_cd">Decrease %1$s</string>
+    <!-- Accessibility label for slider increase button; %1$s is the setting name. -->
+    <string name="settings_slider_increase_cd">Increase %1$s</string>
+    <!-- Multi-count summary under App Notification Settings header: %1$d is active app count, %2$d is ignored app count. -->
+    <string name="app_notif_summary_format">%1$d active, %2$d ignored</string>
+    <string name="app_notif_overview_title">Notification Dot Display</string>
+    <string name="app_notif_overview_desc">Toggle off apps you want to silence or ignore from showing notification dots on your home screen and drawer icons.</string>
+    <string name="app_notif_action_enable_all">Enable All</string>
+    <string name="app_notif_action_ignore_all">Ignore All</string>
+    <string name="app_notif_search_placeholder">Search installed applications...</string>
+    <!-- Filter tab showing total installed app count (%1$d). -->
+    <plurals name="app_notif_tab_all_format">
+        <item quantity="one">All (%1$d)</item>
+        <item quantity="other">All (%1$d)</item>
+    </plurals>
+    <!-- Filter tab showing count of apps with active notifications (%1$d). -->
+    <plurals name="app_notif_tab_active_format">
+        <item quantity="one">Active (%1$d)</item>
+        <item quantity="other">Active (%1$d)</item>
+    </plurals>
+    <!-- Filter tab showing count of apps whose notifications are ignored (%1$d). -->
+    <plurals name="app_notif_tab_ignored_format">
+        <item quantity="one">Ignored (%1$d)</item>
+        <item quantity="other">Ignored (%1$d)</item>
+    </plurals>
+    <!-- %1$s is the search query entered by the user. -->
+    <string name="app_notif_no_matches_format">No applications match \'%1$s\'</string>
+    <string name="app_notif_empty_category">No applications found in this category</string>
+    <!-- Short badge status meaning notification dots are enabled for this app. -->
+    <string name="app_notif_badge_active">Active</string>
+    <!-- Short badge status meaning notification dots are ignored for this app. -->
+    <string name="app_notif_badge_ignored">Ignored</string>
+    <!-- %1$s is the web URL to open directly in the browser. -->
+    <string name="search_open_url_format">Open %1$s</string>
+    <string name="search_direct_web_link">Direct Website Link</string>
+    <string name="search_in_default_browser">Search in default browser</string>
+    <!-- Suffix appended right after the host app name on search results; keep the leading space before "•". -->
+    <string name="search_matched_shortcut_tag">" • Shortcut"</string>
+    <string name="dev_setting_wifi_title">Wi-Fi &amp; Networks</string>
+    <string name="dev_setting_wifi_desc">Configure wireless connections</string>
+    <string name="dev_setting_bluetooth_title">Bluetooth</string>
+    <string name="dev_setting_bluetooth_desc">Manage paired devices</string>
+    <string name="dev_setting_display_title">Display &amp; Brightness</string>
+    <string name="dev_setting_display_desc">Wallpaper, dark theme, screen timeout</string>
+    <string name="dev_setting_battery_title">Battery &amp; Power</string>
+    <string name="dev_setting_battery_desc">Battery usage and saver mode</string>
+    <string name="dev_setting_sound_title">Sound &amp; Vibration</string>
+    <string name="dev_setting_sound_desc">Volume levels and ringtones</string>
+    <string name="dev_setting_storage_title">Storage</string>
+    <string name="dev_setting_storage_desc">Internal memory and space usage</string>
+    <string name="dev_setting_apps_title">Apps &amp; Permissions</string>
+    <string name="dev_setting_apps_desc">Manage installed applications</string>
+    <string name="dev_setting_system_title">System Info &amp; Updates</string>
+    <!-- Keep "Android OS" trademark intact. -->
+    <string name="dev_setting_system_desc">About device and Android OS</string>
+
+    <!-- DMR Colour Creator Strings -->
+    <string name="colour_creator_title">DMR Colour Creator</string>
+    <!-- %1$s is the name of the colour setting being customised. -->
+    <string name="colour_creator_open_cd">Open DMR Colour Creator for %1$s</string>
+    <!-- %1$s is the active 6-digit hex colour code. -->
+    <string name="colour_creator_preview_cd">Selected colour preview: %1$s</string>
+    <string name="colour_creator_channel_red">Red</string>
+    <string name="colour_creator_channel_green">Green</string>
+    <string name="colour_creator_channel_blue">Blue</string>
+    <!-- %1$s is the RGB channel name (Red, Green, or Blue). -->
+    <string name="colour_creator_channel_value_cd">%1$s value (0 to 255)</string>
+    <!-- %1$s is the RGB channel name (Red, Green, or Blue). -->
+    <string name="colour_creator_channel_decrease_cd">Decrease %1$s</string>
+    <!-- %1$s is the RGB channel name (Red, Green, or Blue). -->
+    <string name="colour_creator_channel_increase_cd">Increase %1$s</string>
+    <string name="colour_creator_brightness_label">Brightness</string>
+    <string name="colour_creator_brightness_decrease_cd">Decrease brightness</string>
+    <string name="colour_creator_brightness_increase_cd">Increase brightness</string>
+    <string name="colour_creator_presets_label">Presets</string>
+    <string name="colour_creator_recent_label">Recent Colours</string>
+    <string name="colour_creator_recent_empty">No recent custom colours yet.</string>
+    <string name="colour_creator_hex_label">HEX Colour Code</string>
+    <string name="colour_creator_hex_invalid">Enter a valid 6-digit hex colour (e.g. #6366F1)</string>
+    <string name="colour_creator_apply">Apply</string>
+    <!-- %1$s is the colour name or hex code of the swatch. -->
+    <string name="colour_creator_swatch_cd">Select colour %1$s</string>
+    <string name="colour_creator_entity_dark_background">Dark Background</string>
+    <string name="colour_creator_entity_light_background">Light Background</string>
+    <string name="colour_creator_entity_dark_accent">Dark Accent</string>
+    <string name="colour_creator_entity_light_accent">Light Accent</string>
+    <string name="colour_creator_entity_gradient_tint">Top Gradient Tint</string>
+    <string name="colour_creator_entity_notification_indicator">Notification Indicator</string>
+    <string name="colour_creator_entity_website_shortcut_icon">Website Shortcut Icon</string>
+    <string name="website_shortcuts_custom_hex_label">Icon Hex Colour</string>
+</resources>

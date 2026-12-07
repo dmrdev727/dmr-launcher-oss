@@ -1,0 +1,378 @@
+package com.example
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
+import com.example.data.model.DockSlotContent
+import com.example.data.model.LauncherSettings
+import com.example.data.model.LauncherShortcut
+import com.example.ui.components.FolderDialog
+import com.example.ui.components.folder.calculateClampedFolderOffset
+import com.example.ui.components.folder.calculateFolderScaleTransformOrigin
+import com.example.ui.components.folder.calculateFolderWindowLayout
+import com.example.ui.screens.HomeScreen
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import kotlin.math.abs
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "w400dp-h800dp")
+class FolderDynamicLayoutTest {
+
+    @get:Rule
+    val composeTestRule = createComposeRule()
+
+    private fun sampleFolder(itemCount: Int): DockSlotContent.Folder {
+        val items = (1..itemCount).map { idx ->
+            LauncherShortcut.WebShortcut(
+                id = "web_$idx",
+                label = "App $idx",
+                webId = idx.toLong(),
+                url = "https://example.com/$idx",
+                iconColorHex = "#336699"
+            )
+        }
+        return DockSlotContent.Folder(
+            folderId = 42L,
+            name = "Tools",
+            items = items
+        )
+    }
+
+    @Test
+    fun testCalculateFolderWindowLayoutSplitsColumnsAndShrinksIconsOnOverflow() {
+        val compactSpec = calculateFolderWindowLayout(
+            itemCount = 2,
+            configuredFolderColumns = 3,
+            iconScalePercent = 100,
+            iconLabelFontSizeSp = 11,
+            availableWidthDp = 400.dp,
+            availableHeightDp = 800.dp,
+            actionButtonCount = 3
+        )
+        assertFalse(compactSpec.isShrunkToFitScreen)
+        assertEquals(2, compactSpec.effectiveColumns)
+        assertEquals(288f, compactSpec.cardWidthDp.value, 0.01f)
+        assertEquals(48f, compactSpec.effectiveIconBaseSizeDp.value, 0.01f)
+
+        val overflowSpec = calculateFolderWindowLayout(
+            itemCount = 10,
+            configuredFolderColumns = 10,
+            iconScalePercent = 100,
+            iconLabelFontSizeSp = 11,
+            availableWidthDp = 360.dp,
+            availableHeightDp = 800.dp,
+            actionButtonCount = 3
+        )
+        assertTrue(overflowSpec.isShrunkToFitScreen)
+        assertEquals(10, overflowSpec.effectiveColumns)
+        // Must cap at 360 - 2 * 16 = 328.dp
+        assertEquals(328f, overflowSpec.cardWidthDp.value, 0.01f)
+        // Icons must shrink below 48.dp to fit 10 equal columns inside 328.dp
+        assertTrue(overflowSpec.effectiveIconBaseSizeDp < 48.dp)
+        val totalExpectedWidth = (overflowSpec.cardHorizontalPaddingDp.value * 2f) +
+            (overflowSpec.columnWidthDp.value * 10f) +
+            (overflowSpec.gridHorizontalSpacingDp.value * 9f)
+        assertEquals(328f, totalExpectedWidth, 0.5f)
+    }
+
+    @Test
+    fun testClampedOffsetAndScaleTransformOriginCentreOnDockAnchor() {
+        val centreOffset = calculateClampedFolderOffset(
+            containerWidthPx = 800,
+            containerHeightPx = 1200,
+            cardWidthPx = 240,
+            cardHeightPx = 220,
+            safetyMarginPx = 16,
+            anchorCenterLocal = Offset(400f, 1100f)
+        )
+        // Horizontally centred on x=400 -> left = 280; vertically clamped at 1200 - 16 - 220 = 964
+        assertEquals(280, centreOffset.x)
+        assertEquals(964, centreOffset.y)
+
+        val leftEdgeOffset = calculateClampedFolderOffset(
+            containerWidthPx = 800,
+            containerHeightPx = 1200,
+            cardWidthPx = 240,
+            cardHeightPx = 220,
+            safetyMarginPx = 16,
+            anchorCenterLocal = Offset(20f, 1100f)
+        )
+        assertEquals(16, leftEdgeOffset.x)
+
+        val pivot = calculateFolderScaleTransformOrigin(
+            cardTopLeftPx = Offset(leftEdgeOffset.x.toFloat(), leftEdgeOffset.y.toFloat()),
+            cardWidthPx = 240f,
+            cardHeightPx = 220f,
+            anchorCenterLocal = Offset(20f, 1100f)
+        )
+        assertEquals((20f - 16f) / 240f, pivot.pivotFractionX, 0.01f)
+        assertEquals((1100f - 964f) / 220f, pivot.pivotFractionY, 0.01f)
+    }
+
+    @Test
+    fun testPortraitNarrowFolderSizesToContentInsteadOfFullWidth() {
+        var screenWidthPx = 0f
+        composeTestRule.setContent {
+            screenWidthPx = with(LocalDensity.current) { 400.dp.toPx() }
+            MaterialTheme {
+                FolderDialog(
+                    folder = sampleFolder(2),
+                    settings = LauncherSettings(folderColumns = 3, enableAnimations = false),
+                    onDismiss = {},
+                    onShortcutClick = {},
+                    onRemoveItem = {}
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        val dialogBounds = composeTestRule.onNodeWithTag("folder_dialog")
+            .fetchSemanticsNode().boundsInRoot
+        assertTrue(
+            "Portrait 2-item folder width (${dialogBounds.width}) should be substantially smaller than full width ($screenWidthPx)",
+            dialogBounds.width < screenWidthPx * 0.75f
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h400dp-land")
+    fun testLandscapeNarrowAndWideFoldersResizeDynamicallyWithoutExceedingScreen() {
+        var screenWidthPx = 0f
+        var oldFixedLandscapePx = 0f
+        var minWidthPx = 0f
+        var safetyPx = 0f
+
+        composeTestRule.setContent {
+            val density = LocalDensity.current
+            screenWidthPx = with(density) { 800.dp.toPx() }
+            oldFixedLandscapePx = with(density) { 380.dp.toPx() }
+            minWidthPx = with(density) { 288.dp.toPx() }
+            safetyPx = with(density) { 16.dp.toPx() }
+            MaterialTheme {
+                FolderDialog(
+                    folder = sampleFolder(2),
+                    settings = LauncherSettings(folderColumns = 6, enableAnimations = false),
+                    onDismiss = {},
+                    onShortcutClick = {},
+                    onRemoveItem = {}
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        val narrowBounds = composeTestRule.onNodeWithTag("folder_dialog")
+            .fetchSemanticsNode().boundsInRoot
+        assertTrue(
+            "Landscape 2-item folder (${narrowBounds.width}) should meet minimum 288dp ($minWidthPx)",
+            narrowBounds.width >= minWidthPx - 1f
+        )
+        assertTrue(
+            "Landscape 2-item folder (${narrowBounds.width}) should shrink below old fixed 380dp ($oldFixedLandscapePx)",
+            narrowBounds.width < oldFixedLandscapePx * 0.85f
+        )
+        assertTrue(narrowBounds.left >= safetyPx - 1f)
+        assertTrue(narrowBounds.right <= screenWidthPx - safetyPx + 1f)
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h400dp-land")
+    fun testLandscapeSixColumnFolderExpandsPastOldFixedCapAndRespectsSafetyMargin() {
+        var screenWidthPx = 0f
+        var oldFixedLandscapePx = 0f
+        var safetyPx = 0f
+
+        composeTestRule.setContent {
+            val density = LocalDensity.current
+            screenWidthPx = with(density) { 800.dp.toPx() }
+            oldFixedLandscapePx = with(density) { 380.dp.toPx() }
+            safetyPx = with(density) { 16.dp.toPx() }
+            MaterialTheme {
+                FolderDialog(
+                    folder = sampleFolder(6),
+                    settings = LauncherSettings(folderColumns = 6, enableAnimations = false),
+                    onDismiss = {},
+                    onShortcutClick = {},
+                    onRemoveItem = {}
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        val wideBounds = composeTestRule.onNodeWithTag("folder_dialog")
+            .fetchSemanticsNode().boundsInRoot
+        assertTrue(
+            "Landscape 6-column folder (${wideBounds.width}) should expand wider than old 380dp cap ($oldFixedLandscapePx)",
+            wideBounds.width > oldFixedLandscapePx
+        )
+        assertTrue(wideBounds.left >= safetyPx - 1f)
+        assertTrue(wideBounds.right <= screenWidthPx - safetyPx + 1f)
+    }
+
+    @Test
+    fun testHighFolderColumnsSplitsWidthEquallyAndKeepsAllIconsInsideCard() {
+        var screenWidthPx = 0f
+        var safetyPx = 0f
+        composeTestRule.setContent {
+            val density = LocalDensity.current
+            screenWidthPx = with(density) { 400.dp.toPx() }
+            safetyPx = with(density) { 16.dp.toPx() }
+            MaterialTheme {
+                FolderDialog(
+                    folder = sampleFolder(10),
+                    settings = LauncherSettings(folderColumns = 10, enableAnimations = false),
+                    onDismiss = {},
+                    onShortcutClick = {},
+                    onRemoveItem = {}
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        val dialogBounds = composeTestRule.onNodeWithTag("folder_dialog")
+            .fetchSemanticsNode().boundsInWindow
+        assertTrue("Dialog left (${dialogBounds.left}) must respect safety margin ($safetyPx)", dialogBounds.left >= safetyPx - 1f)
+        assertTrue(
+            "Dialog right (${dialogBounds.right}) must not exceed screen minus safety margin (${screenWidthPx - safetyPx})",
+            dialogBounds.right <= screenWidthPx - safetyPx + 1f
+        )
+
+        val itemWidths = (1..10).map { idx ->
+            val itemBounds = composeTestRule.onNodeWithTag("app_icon_web_$idx")
+                .fetchSemanticsNode().boundsInWindow
+            assertTrue("Item $idx left must stay inside folder card", itemBounds.left >= dialogBounds.left - 1f)
+            assertTrue("Item $idx right must stay inside folder card", itemBounds.right <= dialogBounds.right + 1f)
+            itemBounds.width
+        }
+        val maxW = itemWidths.max()
+        val minW = itemWidths.min()
+        assertTrue("All 10 columns should split width equally (min=$minW, max=$maxW)", maxW - minW <= 2f)
+    }
+
+    @Test
+    fun testOpenFolderCentresOnDockAnchorAndClampsAtEdges() {
+        var screenWidthPx = 0f
+        var screenHeightPx = 0f
+        var safetyPx = 0f
+        var anchorRect: Rect? = null
+
+        composeTestRule.setContent {
+            val density = LocalDensity.current
+            screenWidthPx = with(density) { 400.dp.toPx() }
+            screenHeightPx = with(density) { 800.dp.toPx() }
+            safetyPx = with(density) { 16.dp.toPx() }
+            anchorRect = Rect(
+                offset = Offset(with(density) { 340.dp.toPx() }, with(density) { 740.dp.toPx() }),
+                size = Size(with(density) { 48.dp.toPx() }, with(density) { 48.dp.toPx() })
+            )
+            MaterialTheme {
+                FolderDialog(
+                    folder = sampleFolder(2),
+                    settings = LauncherSettings(folderColumns = 3, enableAnimations = false),
+                    anchorBoundsInScreen = anchorRect,
+                    onDismiss = {},
+                    onShortcutClick = {},
+                    onRemoveItem = {}
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        val rightEdgeBounds = composeTestRule.onNodeWithTag("folder_dialog")
+            .fetchSemanticsNode().boundsInWindow
+        // Rightmost dock icon pushes window right, clamped to right safety margin
+        assertTrue(
+            "Right-anchored folder right (${rightEdgeBounds.right}) should sit near right safety margin (${screenWidthPx - safetyPx})",
+            abs(rightEdgeBounds.right - (screenWidthPx - safetyPx)) <= 2f
+        )
+        assertTrue(
+            "Bottom-anchored folder bottom (${rightEdgeBounds.bottom}) should clamp within bottom safety margin (${screenHeightPx - safetyPx})",
+            rightEdgeBounds.bottom <= screenHeightPx - safetyPx + 1f
+        )
+    }
+
+    @Test
+    fun testCreatingDockFolderLaunchesAddToFolderMenu() {
+        val candidateShortcut = LauncherShortcut.WebShortcut(
+            id = "web_100",
+            label = "Example Site",
+            webId = 100L,
+            url = "https://example.com",
+            iconColorHex = "#336699"
+        )
+        composeTestRule.setContent {
+            var dockSlots by remember {
+                mutableStateOf<List<DockSlotContent>>(List(5) { DockSlotContent.Empty })
+            }
+            MaterialTheme {
+                HomeScreen(
+                    settings = LauncherSettings(
+                        dockSlotCount = 5,
+                        dockRowCount = 1,
+                        enableAnimations = false
+                    ),
+                    burnInOffset = Offset.Zero,
+                    dockSlots = dockSlots,
+                    installedApps = emptyList(),
+                    allShortcuts = listOf(candidateShortcut),
+                    categories = emptyList(),
+                    activeFolder = null,
+                    onSwipeUp = {},
+                    onSwipeDown = {},
+                    onShortcutClick = {},
+                    onOpenFolder = {},
+                    onCloseFolder = {},
+                    onRemoveFolderItem = { _, _ -> },
+                    onRemoveDockSlot = {},
+                    onAddToDockSlot = { _, _ -> },
+                    onOpenSettings = {},
+                    onOpenWallpaper = {},
+                    onOpenSearch = {},
+                    onCreateFolderInDock = { slotIndex, folderName, initialShortcut ->
+                        val items = if (initialShortcut != null) listOf(initialShortcut) else emptyList()
+                        dockSlots = dockSlots.toMutableList().apply {
+                            this[slotIndex] = DockSlotContent.Folder(
+                                folderId = 99L,
+                                name = folderName,
+                                items = items
+                            )
+                        }
+                    }
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("dock_slot_0").performTouchInput { longClick() }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("dock_menu_create_folder").performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Create Folder").performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Add to Folder").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Example Site").assertIsDisplayed()
+    }
+}

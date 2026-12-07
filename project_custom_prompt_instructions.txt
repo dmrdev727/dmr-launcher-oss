@@ -1,0 +1,15 @@
+Detail of this project
+Name: DMR Launcher OSS
+Package Name: io.github.dmrdev727.dmrlauncher.oss
+Description: Clean, simple, highly customisable home screen launcher with powerful local search, burn-in protection, app categories, and website shortcuts.
+
+Guidlines:
+1. All user-visible text should be written in British English.
+2. All UI should be accessible (screen reader friendly and navigable by keyboard direction keys, controller inputs) 
+3. Code functionality should be verbosely described in comments.
+4. The app should use minimal device processing power and storage.
+5. The app should make efficient use of device memory but ensure useability and speed when in the foreground.
+6. The app should use minimal memory when in the background.
+7. Do not change the project_custom_prompt_instructions.txt file.
+8. Ensure app development uses efficient use of AI tokens (such as through code modularisation).
+9. F-Droid will build the app. Do not attempt to create apk or bundles.

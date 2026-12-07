@@ -1,11 +1,42 @@
-<div align="center">
+# DMR Launcher OSS
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+A clean, lightweight, and highly customisable open-source Android home screen launcher built with Kotlin and Jetpack Compose.
 
-  <h1>Built with AI Studio</h2>
+**DMR Launcher OSS** is designed for speed, accessibility, minimal battery and storage usage, and complete privacy: it declares no `INTERNET` permission, includes zero proprietary SDKs or analytics, and stores all customisations locally on your device.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Key Features
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+- **Customisable Home Dock & Folders**: Configure 3–7 dock slots across 0–10 rows, create nested dock folders with configurable column grids, and toggle empty slot visibility or quick action buttons.
+- **Multi-Widget Home Support**: Host Android system and third-party widgets with Single, Carousel, Stacked, Side-by-Side, 2x2 Grid, or 1+2 Grid layouts, plus live widget previewing in Settings.
+- **Flexible App Drawer**: Switch between Horizontal Grid, Vertical Grid, and Vertical List layouts with custom portrait/landscape row and column counts, customisable app categories, and pinned or hidden applications.
+- **Fast Local Search**: Search installed apps, dynamic/pinned app shortcuts, website shortcuts, launcher settings, device settings, and deep app activities locally. Web queries delegate directly to your default browser (with DuckDuckGo fallback).
+- **Website & Pinned Shortcuts**: Create custom website bookmarks in your drawer or dock and accept `Add to Home` pinned shortcuts and PWAs from browsers.
+- **Visual Customisation & Accessibility**: Supports dark/light/system themes, solid colours, system wallpaper with gradient tinting, adaptive icon shapes (Circle, Squircle, Rounded Square, Hexagon, Flower, Teardrop, Square), monochrome themed icons, custom font sizing, TalkBack semantics, and full D-pad/keyboard/controller navigation.
+- **Wellbeing & Display Protection**: Optional OLED burn-in pixel shifting and configurable icon saturation deterrent for frequently launched apps.
+- **Privacy-First Notification Indicators**: Optional on-device notification dot or icon outline badges via Android's `NotificationListenerService` with per-category and per-app filtering.
+- **Full JSON Backup & Restore**: Export and import your complete dock, folders, categories, website shortcuts, hidden apps, and preferences locally.
 
-</div>
+## Privacy & Open-Source Guarantees
+
+- **Zero Proprietary Dependencies**: Built exclusively with open-source AndroidX, Jetpack Compose, Room, and Kotlin libraries. No Google Play Services, no Firebase, and no closed-source binaries.
+- **No Tracking or Telemetry**: Zero analytics, crash reporting, or advertising SDKs.
+- **Offline by Design**: The app requests no network permission (`INTERNET`). Web searches and external links open via standard Android intents in your chosen browser.
+
+## Building from Source
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/dmrdev727/dmr-launcher-oss.git
+   ```
+2. Open the project in Android Studio or build with Gradle (JDK 17+ / Android SDK 36):
+   ```bash
+   ./gradlew assembleRelease
+   ```
+3. Run the local Robolectric unit test suite:
+   ```bash
+   ./gradlew :app:testDebugUnitTest
+   ```
+
+## Licence
+
+DMR Launcher OSS is free software licensed under the **GNU General Public License v3.0 (GPLv3)**. See the [LICENSE](LICENSE) file for details.

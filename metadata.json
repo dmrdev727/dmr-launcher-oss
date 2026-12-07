@@ -1,0 +1,8 @@
+{
+  "name": "DMR Launcher OSS",
+  "description": "Clean, simple, highly customisable home screen launcher with powerful local search, burn-in protection, app categories, and website shortcuts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
