@@ -252,7 +252,7 @@
     <string name="settings_section_advanced">ADVANCED</string>
     <string name="settings_app_build_number">App Build Number</string>
     <!-- Build code indicator: %1$d is the integer version code; keep "DMR Launcher" untranslated. -->
-    <string name="settings_build_code_format">DMR Launcher Build %1$d</string>
+    <string name="settings_build_code_format">DMR Launcher OSS Build %1$d</string>
     <string name="settings_action_revisit_tutorial">Revisit Launcher Tutorial</string>
     <!-- Keep "GitHub" and "DMR Launcher OSS" brand names intact. -->
     <string name="settings_action_star_github">Star DMR Launcher OSS on GitHub</string>

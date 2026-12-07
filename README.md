@@ -40,6 +40,10 @@ A clean, lightweight, and highly customisable open-source Android home screen la
    ./gradlew :app:testDebugUnitTest
    ```
 
+## Support Development
+
+If you find DMR Launcher OSS useful and would like to support ongoing maintenance and development, you can donate via [Liberapay](https://liberapay.com/dmrdev727).
+
 ## Licence
 
 DMR Launcher OSS is free software licensed under the **GNU General Public License v3.0 (GPLv3)**. See the [LICENSE](LICENSE) file for details.
