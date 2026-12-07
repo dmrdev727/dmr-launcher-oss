@@ -59,7 +59,7 @@ import kotlinx.coroutines.withContext
  * external applications (such as Chrome PWA or "Add to Home" shortcut creation).
  *
  * Displays a Material 3 confirmation dialogue allowing the user to inspect the shortcut
- * and add it directly to DMR Launcher OSS.
+ * and add it directly to DMR Launcher.
  */
 class PinShortcutActivity : ComponentActivity() {
 

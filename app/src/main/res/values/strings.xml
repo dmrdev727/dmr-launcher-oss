@@ -1,8 +1,8 @@
 <resources>
     <!-- Application brand name; do not translate. -->
-    <string name="app_name" translatable="false">DMR Launcher OSS</string>
-    <!-- System accessibility/notification service label. Keep "DMR Launcher OSS" untranslated. -->
-    <string name="notification_service_label">DMR Launcher OSS Notification Service</string>
+    <string name="app_name" translatable="false">DMR Launcher</string>
+    <!-- System accessibility/notification service label. Keep "DMR Launcher" untranslated. -->
+    <string name="notification_service_label">DMR Launcher Notification Service</string>
 
     <!-- General Actions -->
     <string name="action_cancel">Cancel</string>
@@ -42,8 +42,8 @@
     <string name="settings_section_subscription">SUBSCRIPTION</string>
     <string name="settings_set_default_launcher">Set as Default Launcher</string>
     <string name="settings_default_launcher_active">Default Launcher Active</string>
-    <!-- Keep "DMR Launcher OSS" brand name untranslated. -->
-    <string name="settings_tap_to_set_default">Tap to select DMR Launcher OSS as your default home app in system settings</string>
+    <!-- Keep "DMR Launcher" brand name untranslated. -->
+    <string name="settings_tap_to_set_default">Tap to select DMR Launcher as your default home app in system settings</string>
 
     <!-- Settings Spokes Titles & Subtitles -->
     <string name="settings_subscreen_launcher_appearance_title">Launcher Appearance</string>
@@ -184,8 +184,8 @@
     <string name="drawer_search_position_title">Search Bar Position</string>
 
     <!-- Onboarding / Tutorial -->
-    <!-- Keep "DMR Launcher OSS" brand name untranslated. -->
-    <string name="tutorial_title_welcome">Welcome to DMR Launcher OSS</string>
+    <!-- Keep "DMR Launcher" brand name untranslated. -->
+    <string name="tutorial_title_welcome">Welcome to DMR Launcher</string>
     <string name="tutorial_desc_welcome">A clean, minimalist, and ultra-fast launcher designed for productivity and focus.</string>
     <!-- Keep "DMR Launcher" brand name untranslated. -->
     <string name="tutorial_header_title">DMR Launcher Tutorial</string>

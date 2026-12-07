@@ -37,7 +37,7 @@ class LauncherTrampolineTest {
         val launched = com.example.util.AppLaunchHelper.launchApp(
             context = context,
             packageName = context.packageName,
-            appName = "DMR Launcher OSS"
+            appName = "DMR Launcher"
         )
         assertTrue(launched)
 

@@ -22,7 +22,7 @@ import android.os.Bundle
  * 1. App store listings preserve their "Open" button.
  * 2. MainActivity remains a pure, dedicated Home activity (CATEGORY_HOME + CATEGORY_DEFAULT),
  *    which the Android OS and OEM gesture engines treat strictly as the desktop surface.
- * 3. If DMR Launcher OSS is not yet the default Home app, launching [MainActivity] without
+ * 3. If DMR Launcher is not yet the default Home app, launching [MainActivity] without
  *    [Intent.CATEGORY_HOME] prevents modern Android from blocking or redirecting the launch back
  *    to the existing default launcher. Once set as the default Home app, [Intent.CATEGORY_HOME]
  *    is included to route cleanly to the active home surface.
@@ -37,7 +37,7 @@ class LauncherTrampolineActivity : Activity() {
 
         val isDefaultHome = isDefaultHomeApp()
 
-        // Only attach CATEGORY_HOME when DMR Launcher OSS already holds the default Home role;
+        // Only attach CATEGORY_HOME when DMR Launcher already holds the default Home role;
         // otherwise modern Android blocks/redirects CATEGORY_HOME launches back to the current launcher.
         val targetIntent = Intent(this, MainActivity::class.java).apply {
             if (isDefaultHome) {
@@ -75,7 +75,7 @@ class LauncherTrampolineActivity : Activity() {
     }
 
     /**
-     * Checks whether DMR Launcher OSS is currently resolved as the system's default Home app.
+     * Checks whether DMR Launcher is currently resolved as the system's default Home app.
      */
     private fun isDefaultHomeApp(): Boolean {
         return try {
