@@ -7,7 +7,7 @@ import android.util.Log
 import com.example.service.NotificationIndicatorService
 
 /**
- * BroadcastReceiver triggered when DMR Launcher is updated (MY_PACKAGE_REPLACED)
+ * BroadcastReceiver triggered when DMR Launcher OSS is updated (MY_PACKAGE_REPLACED)
  * or device finishes booting (BOOT_COMPLETED).
  * Automatically rebinds and re-establishes the NotificationIndicatorService connection without
  * requiring the user to toggle permissions in system settings.

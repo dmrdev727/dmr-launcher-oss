@@ -112,7 +112,7 @@ class PlayTranslationComplianceTest {
         )
         assertEquals(R.string.notification_service_label, serviceInfo.labelRes)
         assertEquals(
-            "DMR Launcher Notification Service",
+            "DMR Launcher OSS Notification Service",
             serviceInfo.loadLabel(context.packageManager).toString()
         )
     }
@@ -124,7 +124,7 @@ class PlayTranslationComplianceTest {
     @Test
     fun testAllDefaultBritishEnglishStringsLoadNonBlankWithoutCrash() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        assertEquals("DMR Launcher", context.getString(R.string.app_name))
+        assertEquals("DMR Launcher OSS", context.getString(R.string.app_name))
 
         val stringFields = R.string::class.java.fields
         assertTrue("R.string should contain app strings", stringFields.isNotEmpty())

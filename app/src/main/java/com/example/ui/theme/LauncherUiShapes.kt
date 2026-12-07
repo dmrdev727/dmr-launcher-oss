@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
 /**
- * UI Style definitions and cached shape resolvers for DMR Launcher.
+ * UI Style definitions and cached shape resolvers for DMR Launcher OSS.
  * Provides customisable corner rounding styles across background colour boxes,
  * settings cards, the app drawer, the search screen, overlay context menus,
  * and placed home screen widgets.

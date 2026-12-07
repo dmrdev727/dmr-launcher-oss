@@ -311,7 +311,7 @@ fun SettingsHubContent(
                 Spacer(modifier = Modifier.height(12.dp))
                 OutlinedButton(
                     onClick = {
-                        // Open the DMR Launcher GitHub repository so users can star or contribute
+                        // Open the DMR Launcher OSS GitHub repository so users can star or contribute
                         val githubRepoUrl = "https://github.com/dmrdev727/dmr-launcher-oss"
                         try {
                             val intent = Intent(
