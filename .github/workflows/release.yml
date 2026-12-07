@@ -3,8 +3,13 @@ name: Build Signed Release APK
 on:
   workflow_dispatch:
     inputs:
+      publish_release:
+        description: 'Create/update GitHub Release with signed APK attached'
+        required: false
+        default: true
+        type: boolean
       release_tag:
-        description: 'Optional GitHub release tag (e.g. v257.0) to attach the signed APK to'
+        description: 'Optional release tag override (leave blank to auto-use v<versionName>, e.g. v257.0)'
         required: false
         default: ''
         type: string
@@ -85,6 +90,7 @@ jobs:
           cp "$APK_SOURCE" "release-output/$APK_NAME"
           echo "apk_path=release-output/$APK_NAME" >> "$GITHUB_OUTPUT"
           echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
+          echo "default_tag=v${VERSION_NAME}" >> "$GITHUB_OUTPUT"
 
           FINGERPRINT=$(keytool -list -v -keystore "$GITHUB_WORKSPACE/my-upload-key.jks" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" 2>/dev/null | grep -m1 'SHA256:' | sed 's/.*SHA256:[[:space:]]*//' | tr -d ':' | tr '[:upper:]' '[:lower:]')
           echo "AllowedAPKSigningKeys: $FINGERPRINT"
@@ -101,15 +107,21 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
-      - name: Attach signed APK to GitHub Release (if tag provided)
-        if: inputs.release_tag != ''
+      - name: Create or update GitHub Release with signed APK
+        if: inputs.publish_release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.release_tag }}
+          TAG_INPUT: ${{ inputs.release_tag }}
+          DEFAULT_TAG: ${{ steps.package_apk.outputs.default_tag }}
           APK_PATH: ${{ steps.package_apk.outputs.apk_path }}
         run: |
+          TAG="${TAG_INPUT:-$DEFAULT_TAG}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f "$TAG" "$GITHUB_SHA"
+          git push -f origin "refs/tags/$TAG"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK_PATH" --clobber
           else
-            gh release create "$TAG" "$APK_PATH" --title "$TAG" --notes "Release $TAG"
+            gh release create "$TAG" "$APK_PATH" --title "$TAG" --generate-notes
           fi
