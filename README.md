@@ -9,11 +9,14 @@ A clean, lightweight, and highly customisable open-source Android home screen la
 
 <!--[![Donate using Liberapay](donate.svg)](https://liberapay.com/dmrdev727/donate)
 -->
-<a href="https://liberapay.com/dmrdev727/donate" target="_blank" rel="noopener noreferrer">
-  <img src="assets/images/donate.svg" alt="Donate" width="150">
-</a>
 
+<p align="center">
+  <a href="https://liberapay.com/dmrdev727/donate" target="_blank" rel="noopener noreferrer">
+    <img src="https://liberapay.com/assets/widgets/donate.svg" alt="Donate" width="100">
+  </a>
+</p>
 
+## Key Features
 
 - **Customisable Home Dock & Folders**: Configure 3–7 dock slots across 0–10 rows, create nested dock folders with configurable column grids, and toggle empty slot visibility or quick action buttons.
 - **Multi-Widget Home Support**: Host Android system and third-party widgets with Single, Carousel, Stacked, Side-by-Side, 2x2 Grid, or 1+2 Grid layouts, plus live widget previewing in Settings.
