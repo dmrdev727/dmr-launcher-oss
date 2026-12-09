@@ -1,12 +1,13 @@
 ![DMR Launcher Feature Banner](/dmr_launcher_feature.png)
 
 
-# DMR Launcher OSS
+# DMR Launcher OSS 
 
 A clean, lightweight, and highly customisable open-source Android home screen launcher built with Kotlin and Jetpack Compose.
 
-**DMR Launcher OSS** is designed for speed, accessibility, minimal battery and storage usage, and complete privacy: it declares no `INTERNET` permission, includes zero proprietary SDKs or analytics, and stores all customisations locally on your device.
+**DMR Launcher OSS** is designed for speed, accessibility, minimal battery and storage usage, and complete privacy: it declares no `INTERNET` permission, includes zero proprietary SDKs or analytics, and stores all customisations locally on your device. </br>
 
+<noscript><a href="https://liberapay.com/dmrdev727/donate"><img alt="Donate using Liberapay" src="https://liberapay.com/assets/widgets/donate.svg"></a></noscript>
 ## Key Features
 
 - **Customisable Home Dock & Folders**: Configure 3–7 dock slots across 0–10 rows, create nested dock folders with configurable column grids, and toggle empty slot visibility or quick action buttons.
@@ -47,3 +48,5 @@ If you find DMR Launcher OSS useful and would like to support ongoing maintenanc
 ## Licence
 
 DMR Launcher OSS is free software licensed under the **GNU General Public License v3.0 (GPLv3)**. See the [LICENSE](LICENSE) file for details.
+
+
