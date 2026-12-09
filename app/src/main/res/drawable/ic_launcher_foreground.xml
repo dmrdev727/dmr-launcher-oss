@@ -3,7 +3,7 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/dmrlauncherforeground20260805"
+        android:drawable="@drawable/dmr_launcher_oss_foreground"
         android:gravity="center" />
 </layer-list>
 

@@ -1,4 +1,4 @@
-![DMR Launcher Feature Banner](/dmr_launcher_feature.png)
+![DMR Launcher Feature Banner](/dmr_launcher_oss_feature.png)
 
 
 # DMR Launcher OSS 
