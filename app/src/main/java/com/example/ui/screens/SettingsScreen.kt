@@ -93,6 +93,7 @@ enum class SettingsSubScreen {
     ICON_APPEARANCE,
     NOTIFICATION_INDICATORS,
     DOCK_LAYOUT,
+    FOLDER_LAYOUT,
     WIDGET_CONFIGURATION,
     APP_DRAWER_LAYOUT,
     SEARCH,
@@ -301,6 +302,7 @@ fun SettingsScreen(
             SettingsSubScreen.ICON_APPEARANCE -> stringResource(R.string.settings_subscreen_icon_appearance_title)
             SettingsSubScreen.NOTIFICATION_INDICATORS -> stringResource(R.string.settings_subscreen_notification_indicators_title)
             SettingsSubScreen.DOCK_LAYOUT -> stringResource(R.string.settings_subscreen_dock_layout_title)
+            SettingsSubScreen.FOLDER_LAYOUT -> stringResource(R.string.settings_subscreen_folder_layout_title)
             SettingsSubScreen.WIDGET_CONFIGURATION -> stringResource(R.string.settings_subscreen_widget_configuration_title)
             SettingsSubScreen.APP_DRAWER_LAYOUT -> stringResource(R.string.settings_subscreen_app_drawer_layout_title)
             SettingsSubScreen.SEARCH -> stringResource(R.string.settings_subscreen_search_title)

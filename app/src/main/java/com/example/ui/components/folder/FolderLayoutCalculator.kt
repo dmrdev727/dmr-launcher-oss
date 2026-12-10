@@ -8,6 +8,27 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 /**
+ * Positioning mode for the Open Folder popup window within the safe viewport.
+ */
+enum class FolderWindowLocation {
+    ICON_CENTRED,
+    LEFT,
+    CENTRE,
+    RIGHT;
+
+    companion object {
+        fun fromSetting(raw: String?): FolderWindowLocation {
+            return when (raw?.trim()?.uppercase()) {
+                "LEFT", "BOTTOM_LEFT" -> LEFT
+                "CENTRE", "CENTER", "BOTTOM_CENTRE", "BOTTOM_CENTER" -> CENTRE
+                "RIGHT", "BOTTOM_RIGHT" -> RIGHT
+                else -> ICON_CENTRED
+            }
+        }
+    }
+}
+
+/**
  * Computed sizing and icon scaling parameters for the open folder window.
  */
 data class FolderWindowLayoutSpec(
@@ -22,8 +43,30 @@ data class FolderWindowLayoutSpec(
 )
 
 /**
- * Computes the open folder card width, per-column width, and shrunk base icon size
- * so the window fits its contents cleanly while respecting safe viewport bounds.
+ * Computes the height in dp required to display [rowCount] whole rows of folder items cleanly
+ * without slicing partially visible icons from the following row.
+ */
+fun calculateSingleFolderRowHeightDp(
+    effectiveIconBaseSizeDp: Dp,
+    iconScalePercent: Int,
+    iconLabelFontSizeSp: Int,
+    enableLabelTextWrapping: Boolean
+): Dp {
+    val iconScaleFactor = (iconScalePercent / 100f).coerceIn(0.5f, 1.5f)
+    val scaledIconHeightDp = effectiveIconBaseSizeDp * iconScaleFactor
+    val labelBoxHeightDp = if (enableLabelTextWrapping) {
+        (iconLabelFontSizeSp * 2.8f).dp.coerceAtLeast(28.dp)
+    } else {
+        (iconLabelFontSizeSp * 1.5f).dp.coerceAtLeast(16.dp)
+    }
+    // AppIconView adds 4.dp top/bottom outer padding (8.dp) plus a 4.dp gap between icon and label
+    return 8.dp + scaledIconHeightDp + 4.dp + labelBoxHeightDp
+}
+
+/**
+ * Computes the open folder card width, per-column width, shrunk base icon size, and maximum
+ * grid height so the window fits its contents cleanly while respecting safe viewport bounds
+ * and any user-configured fixed visible row limit (1 to 7 rows).
  */
 fun calculateFolderWindowLayout(
     itemCount: Int,
@@ -33,15 +76,20 @@ fun calculateFolderWindowLayout(
     availableWidthDp: Dp,
     availableHeightDp: Dp,
     actionButtonCount: Int,
-    safetyMarginDp: Dp = 16.dp
+    safetyMarginDp: Dp = 16.dp,
+    enableLabelTextWrapping: Boolean = true,
+    hasVisibleTitleBar: Boolean = true,
+    folderWindowHeightMode: String = "ADAPTABLE",
+    folderWindowMaxRows: Int = 3
 ): FolderWindowLayoutSpec {
     val clampedConfigCols = configuredFolderColumns.coerceIn(1, 10)
     val effectiveColumns = if (itemCount > 0) minOf(itemCount, clampedConfigCols) else 1
 
     val safeMaxWidthDp = (availableWidthDp - safetyMarginDp * 2).coerceAtLeast(120.dp)
     val safeMaxHeightDp = (availableHeightDp - safetyMarginDp * 2).coerceAtLeast(160.dp)
-    // Reserve vertical space for top/bottom card padding + header row + spacer
-    val maxGridHeightDp = (safeMaxHeightDp - 112.dp).coerceAtLeast(80.dp)
+    // Reserve vertical space for top/bottom card padding plus optional title bar + spacer
+    val headerReservedVerticalDp = if (hasVisibleTitleBar) 112.dp else 44.dp
+    val screenMaxGridHeightDp = (safeMaxHeightDp - headerReservedVerticalDp).coerceAtLeast(80.dp)
 
     val iconScaleFactor = (iconScalePercent / 100f).coerceIn(0.5f, 1.5f)
     val baseScaledIconDp = 48.dp * iconScaleFactor
@@ -57,8 +105,14 @@ fun calculateFolderWindowLayout(
     val idealGridWidthDp = (idealCellWidthDp * effectiveColumns) +
         (idealGridHorizontalSpacingDp * (effectiveColumns - 1).coerceAtLeast(0))
 
-    val clampedButtonCount = actionButtonCount.coerceIn(1, 3)
-    val headerMinWidthDp = (48.dp * clampedButtonCount) + 56.dp + (idealCardHorizontalPaddingDp * 2)
+    val headerMinWidthDp = when {
+        !hasVisibleTitleBar -> 0.dp
+        actionButtonCount <= 0 -> 56.dp + (idealCardHorizontalPaddingDp * 2)
+        else -> {
+            val clampedButtonCount = actionButtonCount.coerceIn(1, 3)
+            (48.dp * clampedButtonCount) + 56.dp + (idealCardHorizontalPaddingDp * 2)
+        }
+    }
     val minCardWidthDp = 288.dp
 
     val desiredCardWidthDp = maxOf(
@@ -67,18 +121,38 @@ fun calculateFolderWindowLayout(
         minCardWidthDp
     )
 
+    val isFixedRowsMode = folderWindowHeightMode.equals("FIXED_ROWS", ignoreCase = true)
+    val clampedMaxRows = folderWindowMaxRows.coerceIn(1, 7)
+
+    fun resolveMaxGridHeightDp(effectiveBaseIconDp: Dp): Dp {
+        if (!isFixedRowsMode || itemCount <= 0) {
+            return screenMaxGridHeightDp
+        }
+        val singleRowHeightDp = calculateSingleFolderRowHeightDp(
+            effectiveIconBaseSizeDp = effectiveBaseIconDp,
+            iconScalePercent = iconScalePercent,
+            iconLabelFontSizeSp = iconLabelFontSizeSp,
+            enableLabelTextWrapping = enableLabelTextWrapping
+        )
+        val gridVerticalSpacingDp = 16.dp * (clampedMaxRows - 1).coerceAtLeast(0)
+        // Small 2.dp tolerance avoids subpixel clipping of the bottom row label while keeping the next row separated by 16.dp
+        val fixedRowsHeightDp = (singleRowHeightDp * clampedMaxRows) + gridVerticalSpacingDp + 2.dp
+        return minOf(fixedRowsHeightDp, screenMaxGridHeightDp)
+    }
+
     return if (desiredCardWidthDp <= safeMaxWidthDp) {
         val innerWidthDp = (desiredCardWidthDp - idealCardHorizontalPaddingDp * 2).coerceAtLeast(48.dp)
         val totalSpacingDp = idealGridHorizontalSpacingDp * (effectiveColumns - 1).coerceAtLeast(0)
         val resolvedColWidthDp = ((innerWidthDp - totalSpacingDp) / effectiveColumns).coerceAtLeast(16.dp)
+        val effectiveBaseIconDp = 48.dp
         FolderWindowLayoutSpec(
             effectiveColumns = effectiveColumns,
             cardWidthDp = desiredCardWidthDp,
             cardHorizontalPaddingDp = idealCardHorizontalPaddingDp,
             gridHorizontalSpacingDp = idealGridHorizontalSpacingDp,
             columnWidthDp = resolvedColWidthDp,
-            effectiveIconBaseSizeDp = 48.dp,
-            maxGridHeightDp = maxGridHeightDp,
+            effectiveIconBaseSizeDp = effectiveBaseIconDp,
+            maxGridHeightDp = resolveMaxGridHeightDp(effectiveBaseIconDp),
             isShrunkToFitScreen = false
         )
     } else {
@@ -102,15 +176,15 @@ fun calculateFolderWindowLayout(
             gridHorizontalSpacingDp = shrunkSpacingDp,
             columnWidthDp = equalColumnWidthDp,
             effectiveIconBaseSizeDp = effectiveBaseIconDp,
-            maxGridHeightDp = maxGridHeightDp,
+            maxGridHeightDp = resolveMaxGridHeightDp(effectiveBaseIconDp),
             isShrunkToFitScreen = true
         )
     }
 }
 
 /**
- * Computes the clamped top-left offset inside the safe container (including outer safety margins)
- * so the folder window centres on [anchorCenterLocal] whenever available.
+ * Computes the clamped top-left offset inside the safe container (including outer safety margins).
+ * Supports icon-centred placement as well as bottom-anchored Left, Centre, and Right positions.
  */
 fun calculateClampedFolderOffset(
     containerWidthPx: Int,
@@ -118,22 +192,34 @@ fun calculateClampedFolderOffset(
     cardWidthPx: Int,
     cardHeightPx: Int,
     safetyMarginPx: Int,
-    anchorCenterLocal: Offset?
+    anchorCenterLocal: Offset?,
+    locationSetting: String = "ICON_CENTRED"
 ): IntOffset {
     val minX = safetyMarginPx.coerceAtMost(((containerWidthPx - cardWidthPx) / 2).coerceAtLeast(0))
     val maxX = (containerWidthPx - safetyMarginPx - cardWidthPx).coerceAtLeast(minX)
     val minY = safetyMarginPx.coerceAtMost(((containerHeightPx - cardHeightPx) / 2).coerceAtLeast(0))
     val maxY = (containerHeightPx - safetyMarginPx - cardHeightPx).coerceAtLeast(minY)
 
-    val desiredX = if (anchorCenterLocal != null) {
-        (anchorCenterLocal.x - cardWidthPx / 2f).roundToInt()
-    } else {
-        (containerWidthPx - cardWidthPx) / 2
+    val location = FolderWindowLocation.fromSetting(locationSetting)
+    val desiredX = when (location) {
+        FolderWindowLocation.LEFT -> minX
+        FolderWindowLocation.CENTRE -> (containerWidthPx - cardWidthPx) / 2
+        FolderWindowLocation.RIGHT -> maxX
+        FolderWindowLocation.ICON_CENTRED -> if (anchorCenterLocal != null) {
+            (anchorCenterLocal.x - cardWidthPx / 2f).roundToInt()
+        } else {
+            (containerWidthPx - cardWidthPx) / 2
+        }
     }
-    val desiredY = if (anchorCenterLocal != null) {
-        (anchorCenterLocal.y - cardHeightPx / 2f).roundToInt()
-    } else {
-        (containerHeightPx - cardHeightPx) / 2
+    val desiredY = when (location) {
+        FolderWindowLocation.LEFT,
+        FolderWindowLocation.CENTRE,
+        FolderWindowLocation.RIGHT -> maxY
+        FolderWindowLocation.ICON_CENTRED -> if (anchorCenterLocal != null) {
+            (anchorCenterLocal.y - cardHeightPx / 2f).roundToInt()
+        } else {
+            (containerHeightPx - cardHeightPx) / 2
+        }
     }
 
     return IntOffset(

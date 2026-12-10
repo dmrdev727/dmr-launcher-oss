@@ -137,7 +137,7 @@ class PlayTranslationComplianceTest {
     }
 
     /**
-     * Verifies all 14 `<plurals>` resources format accurately across quantities `0`, `1`, `2`, and `5`
+     * Verifies all 15 `<plurals>` resources format accurately across quantities `0`, `1`, `2`, and `5`
      * without missing arguments or broken singular/plural grammar.
      */
     @Test
@@ -145,7 +145,7 @@ class PlayTranslationComplianceTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val resources = context.resources
 
-        assertEquals(14, R.plurals::class.java.fields.size)
+        assertEquals(15, R.plurals::class.java.fields.size)
 
         // Single-argument integer plurals
         assertEquals("CURRENT CATEGORIES (0)", resources.getQuantityString(R.plurals.category_current_header, 0, 0))
@@ -198,6 +198,11 @@ class PlayTranslationComplianceTest {
         assertEquals("Installed System & App Widgets (2)", resources.getQuantityString(R.plurals.widget_installed_count, 2, 2))
         assertEquals("Installed System & App Widgets (5)", resources.getQuantityString(R.plurals.widget_installed_count, 5, 5))
 
+        assertEquals("0 rows", resources.getQuantityString(R.plurals.folder_layout_rows_count_format, 0, 0))
+        assertEquals("1 row", resources.getQuantityString(R.plurals.folder_layout_rows_count_format, 1, 1))
+        assertEquals("2 rows", resources.getQuantityString(R.plurals.folder_layout_rows_count_format, 2, 2))
+        assertEquals("5 rows", resources.getQuantityString(R.plurals.folder_layout_rows_count_format, 5, 5))
+
         // Two-argument (String, Int) plurals
         assertEquals("Work • 0 selected", resources.getQuantityString(R.plurals.add_to_folder_subtitle, 0, "Work", 0))
         assertEquals("Work • 1 selected", resources.getQuantityString(R.plurals.add_to_folder_subtitle, 1, "Work", 1))
@@ -216,18 +221,18 @@ class PlayTranslationComplianceTest {
     }
 
     /**
-     * Verifies that all 15 internal settings catalog items resolve resource titles, descriptions,
+     * Verifies that all 16 internal settings catalog items resolve resource titles, descriptions,
      * and comma-separated translatable search keywords without a LANGUAGE destination.
      */
     @Test
     fun testSearchCatalogKeywordsAndNoLanguageEntry() {
         val context = ApplicationProvider.getApplicationContext<Context>()
 
-        assertEquals(15, DMR_LAUNCHER_SETTINGS_CATALOG.size)
+        assertEquals(16, DMR_LAUNCHER_SETTINGS_CATALOG.size)
         assertTrue(DMR_LAUNCHER_SETTINGS_CATALOG.none { it.destinationKey == "LANGUAGE" })
 
         val localizedCatalog = getLocalizedLauncherSettingsCatalog(context)
-        assertEquals(15, localizedCatalog.size)
+        assertEquals(16, localizedCatalog.size)
         for (item in localizedCatalog) {
             assertNotNull("titleResId missing for ${item.destinationKey}", item.titleResId)
             assertNotNull("descriptionResId missing for ${item.destinationKey}", item.descriptionResId)

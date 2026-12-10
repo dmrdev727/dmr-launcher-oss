@@ -34,7 +34,16 @@ data class LauncherSettings(
     val disableEmptyDockTap: Boolean = false, // Toggle setting to disable tap action on empty dock slots
     val dockSlotCount: Int = 5, // 3 to 7 locations per row
     val dockRowCount: Int = 1, // 0 (hidden) to 10 rows stacked vertically
+
+    // Folder Customisation
     val folderColumns: Int = 3, // 1 to 10 columns in folder dialog
+    val folderWindowLocation: String = "ICON_CENTRED", // "ICON_CENTRED", "LEFT", "CENTRE", "RIGHT"
+    val folderWindowHeightMode: String = "ADAPTABLE", // "ADAPTABLE", "FIXED_ROWS"
+    val folderWindowMaxRows: Int = 3, // 1 to 7 icon rows when folderWindowHeightMode == "FIXED_ROWS"
+    val showFolderTitleName: Boolean = true, // Show folder name in open folder window title bar
+    val showFolderAddButton: Boolean = true, // Show Add to folder icon in open folder window title bar
+    val showFolderReorderButton: Boolean = true, // Show Re-order folder icon in open folder window title bar
+    val showFolderCloseButton: Boolean = true, // Show Close button in open folder window title bar
 
     // App Drawer Customisation
     val appDrawerRows: Int = 6, // Legacy fallback

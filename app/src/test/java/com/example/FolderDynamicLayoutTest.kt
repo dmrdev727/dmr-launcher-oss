@@ -12,9 +12,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.example.data.model.DockSlotContent
@@ -25,6 +28,8 @@ import com.example.ui.components.folder.calculateClampedFolderOffset
 import com.example.ui.components.folder.calculateFolderScaleTransformOrigin
 import com.example.ui.components.folder.calculateFolderWindowLayout
 import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.SettingsScreen
+import com.example.ui.screens.SettingsSubScreen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -374,5 +379,255 @@ class FolderDynamicLayoutTest {
 
         composeTestRule.onNodeWithText("Add to Folder").assertIsDisplayed()
         composeTestRule.onNodeWithText("Example Site").assertIsDisplayed()
+    }
+
+    @Test
+    fun testFolderLocationModesCalculateBottomAnchoredLeftCentreRightOffsets() {
+        val leftOffset = calculateClampedFolderOffset(
+            containerWidthPx = 1000,
+            containerHeightPx = 1400,
+            cardWidthPx = 300,
+            cardHeightPx = 260,
+            safetyMarginPx = 16,
+            anchorCenterLocal = Offset(900f, 1300f),
+            locationSetting = "LEFT"
+        )
+        assertEquals(16, leftOffset.x)
+        assertEquals(1400 - 16 - 260, leftOffset.y)
+
+        val centreOffset = calculateClampedFolderOffset(
+            containerWidthPx = 1000,
+            containerHeightPx = 1400,
+            cardWidthPx = 300,
+            cardHeightPx = 260,
+            safetyMarginPx = 16,
+            anchorCenterLocal = Offset(50f, 1300f),
+            locationSetting = "CENTRE"
+        )
+        assertEquals((1000 - 300) / 2, centreOffset.x)
+        assertEquals(1400 - 16 - 260, centreOffset.y)
+
+        val rightOffset = calculateClampedFolderOffset(
+            containerWidthPx = 1000,
+            containerHeightPx = 1400,
+            cardWidthPx = 300,
+            cardHeightPx = 260,
+            safetyMarginPx = 16,
+            anchorCenterLocal = Offset(50f, 1300f),
+            locationSetting = "RIGHT"
+        )
+        assertEquals(1000 - 16 - 300, rightOffset.x)
+        assertEquals(1400 - 16 - 260, rightOffset.y)
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h400dp-land")
+    fun testOpenFolderDialogBottomLeftAndBottomRightAlignWithinScreenPadding() {
+        var screenWidthPx = 0f
+        var screenHeightPx = 0f
+        var safetyPx = 0f
+        var selectedLocation by mutableStateOf("LEFT")
+
+        composeTestRule.setContent {
+            val density = LocalDensity.current
+            screenWidthPx = with(density) { 800.dp.toPx() }
+            screenHeightPx = with(density) { 400.dp.toPx() }
+            safetyPx = with(density) { 16.dp.toPx() }
+            MaterialTheme {
+                FolderDialog(
+                    folder = sampleFolder(2),
+                    settings = LauncherSettings(
+                        folderColumns = 3,
+                        folderWindowLocation = selectedLocation,
+                        enableAnimations = false
+                    ),
+                    anchorBoundsInScreen = Rect(Offset(400f, 360f), Size(48f, 48f)),
+                    onDismiss = {},
+                    onShortcutClick = {},
+                    onRemoveItem = {}
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        val leftBounds = composeTestRule.onNodeWithTag("folder_dialog").fetchSemanticsNode().boundsInWindow
+        assertTrue("Left-anchored folder left (${leftBounds.left}) must sit near left safety margin ($safetyPx)", abs(leftBounds.left - safetyPx) <= 2f)
+        assertTrue("Left-anchored folder bottom (${leftBounds.bottom}) must sit near bottom safety margin (${screenHeightPx - safetyPx})", abs(leftBounds.bottom - (screenHeightPx - safetyPx)) <= 2f)
+
+        selectedLocation = "RIGHT"
+        composeTestRule.waitForIdle()
+
+        val rightBounds = composeTestRule.onNodeWithTag("folder_dialog").fetchSemanticsNode().boundsInWindow
+        assertTrue("Right-anchored folder right (${rightBounds.right}) must sit near right safety margin (${screenWidthPx - safetyPx})", abs(rightBounds.right - (screenWidthPx - safetyPx)) <= 2f)
+        assertTrue("Right-anchored folder bottom (${rightBounds.bottom}) must sit near bottom safety margin (${screenHeightPx - safetyPx})", abs(rightBounds.bottom - (screenHeightPx - safetyPx)) <= 2f)
+    }
+
+    @Test
+    fun testFixedRowHeightCapsWindowAndScrollsWhileSmallerFoldersShrink() {
+        var heightMode by mutableStateOf("FIXED_ROWS")
+        var maxRows by mutableStateOf(2)
+        var folder by mutableStateOf(sampleFolder(9))
+
+        composeTestRule.setContent {
+            MaterialTheme {
+                FolderDialog(
+                    folder = folder,
+                    settings = LauncherSettings(
+                        folderColumns = 3,
+                        folderWindowHeightMode = heightMode,
+                        folderWindowMaxRows = maxRows,
+                        enableAnimations = false
+                    ),
+                    onDismiss = {},
+                    onShortcutClick = {},
+                    onRemoveItem = {}
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        val twoRowDialogHeight = composeTestRule.onNodeWithTag("folder_dialog").fetchSemanticsNode().boundsInWindow.height
+        // Last item (row 3) is initially offscreen; scrolling grid brings it into view
+        composeTestRule.onNodeWithTag("folder_dialog_grid").performScrollToIndex(8)
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("app_icon_web_9").assertIsDisplayed()
+
+        // Switching to adaptable mode with 9 items (3 rows) makes the card taller than 2-row cap
+        heightMode = "ADAPTABLE"
+        composeTestRule.waitForIdle()
+        val adaptableThreeRowHeight = composeTestRule.onNodeWithTag("folder_dialog").fetchSemanticsNode().boundsInWindow.height
+        assertTrue(
+            "Fixed 2-row height ($twoRowDialogHeight) must be smaller than adaptable 3-row height ($adaptableThreeRowHeight)",
+            twoRowDialogHeight < adaptableThreeRowHeight - 20f
+        )
+
+        // With FIXED_ROWS=5 and only 2 items (1 row), the dialog must shrink to fit contents (<= 2-row height)
+        heightMode = "FIXED_ROWS"
+        maxRows = 5
+        folder = sampleFolder(2)
+        composeTestRule.waitForIdle()
+        val shrunkOneRowHeight = composeTestRule.onNodeWithTag("folder_dialog").fetchSemanticsNode().boundsInWindow.height
+        assertTrue(
+            "1-row folder with maxRows=5 ($shrunkOneRowHeight) should shrink below 2-row height ($twoRowDialogHeight)",
+            shrunkOneRowHeight < twoRowDialogHeight - 10f
+        )
+    }
+
+    @Test
+    fun testTitleBarElementTogglesAndEmptyFolderFallback() {
+        var showName by mutableStateOf(false)
+        var showAdd by mutableStateOf(false)
+        var showReorder by mutableStateOf(false)
+        var showClose by mutableStateOf(false)
+        var folder by mutableStateOf(sampleFolder(4))
+
+        composeTestRule.setContent {
+            MaterialTheme {
+                FolderDialog(
+                    folder = folder,
+                    settings = LauncherSettings(
+                        folderColumns = 3,
+                        showFolderTitleName = showName,
+                        showFolderAddButton = showAdd,
+                        showFolderReorderButton = showReorder,
+                        showFolderCloseButton = showClose,
+                        enableAnimations = false
+                    ),
+                    onDismiss = {},
+                    onShortcutClick = {},
+                    onRemoveItem = {},
+                    onReorderItems = { _, _ -> },
+                    onAddMoreApps = {}
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        // When all 4 title bar items are hidden on a populated folder, the title bar is completely removed
+        composeTestRule.onNodeWithTag("folder_dialog_title_bar").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("app_icon_web_1").assertIsDisplayed()
+
+        // When only Close button is enabled, title bar shows only Close
+        showClose = true
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("folder_dialog_title_bar").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("folder_close_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("folder_dialog_title").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("folder_add_button").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("folder_rearrange_button").assertDoesNotExist()
+
+        // When folder is empty and all 4 toggles are hidden, title and all 3 buttons stay visible
+        showClose = false
+        folder = sampleFolder(0)
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("folder_dialog_title_bar").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("folder_dialog_title").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("folder_add_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("folder_rearrange_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("folder_close_button").assertIsDisplayed()
+    }
+
+    @Test
+    fun testFolderLayoutSettingsSpokeMovesColumnsAndControlsNewOptions() {
+        var appliedSettings by mutableStateOf(LauncherSettings())
+        composeTestRule.setContent {
+            MaterialTheme {
+                SettingsScreen(
+                    settings = appliedSettings,
+                    initialSubScreen = SettingsSubScreen.HUB,
+                    onUpdateSettings = { transform ->
+                        appliedSettings = transform(appliedSettings)
+                    },
+                    onBackClick = {},
+                    onOpenCategoryManager = {},
+                    onOpenWebsiteShortcutManager = {},
+                    onOpenHiddenAppsManager = {}
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        // Dock Layout must no longer contain Folder Columns
+        composeTestRule.onNodeWithText("Dock Layout").performScrollTo().performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("folder_columns_slider").assertDoesNotExist()
+
+        // Navigate back to Hub and open Folder Layout spoke
+        composeTestRule.onNodeWithContentDescription("Back").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("settings_hub_folder_layout").performScrollTo().performClick()
+        composeTestRule.waitForIdle()
+
+        // Folder Columns slider lives here and works
+        composeTestRule.onNodeWithTag("folder_columns_slider").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Increase Folder Columns").performClick()
+
+        // Choose Right location and Specific Icon Rows (showing the 1-7 rows slider)
+        composeTestRule.onNodeWithTag("folder_location_right").performScrollTo().performClick()
+        composeTestRule.onNodeWithTag("folder_height_mode_fixed_rows").performScrollTo().performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("folder_max_rows_slider").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Increase Maximum Visible Icon Rows")
+            .performScrollTo()
+            .performClick()
+        composeTestRule.waitForIdle()
+
+        // Hide Folder Name and Close Button
+        composeTestRule.onNodeWithTag("folder_show_name_switch").performScrollTo().performClick()
+        composeTestRule.onNodeWithTag("folder_show_close_switch").performScrollTo().performClick()
+        composeTestRule.waitForIdle()
+
+        // Apply settings changes
+        composeTestRule.onNodeWithTag("settings_apply_button").performClick()
+        composeTestRule.waitForIdle()
+
+        assertEquals(4, appliedSettings.folderColumns)
+        assertEquals("RIGHT", appliedSettings.folderWindowLocation)
+        assertEquals("FIXED_ROWS", appliedSettings.folderWindowHeightMode)
+        assertEquals(4, appliedSettings.folderWindowMaxRows)
+        assertFalse(appliedSettings.showFolderTitleName)
+        assertTrue(appliedSettings.showFolderAddButton)
+        assertTrue(appliedSettings.showFolderReorderButton)
+        assertFalse(appliedSettings.showFolderCloseButton)
     }
 }

@@ -90,6 +90,13 @@ fun SettingsSpokeHost(
                     onSettingsChange = onSettingsChange
                 )
             }
+            SettingsSubScreen.FOLDER_LAYOUT -> {
+                SettingsFolderLayoutContent(
+                    draftSettings = draftSettings,
+                    bottomBlankSpaceDp = bottomBlankSpaceDp,
+                    onSettingsChange = onSettingsChange
+                )
+            }
             SettingsSubScreen.WIDGET_CONFIGURATION -> {
                 SettingsWidgetConfigurationContent(
                     draftSettings = draftSettings,

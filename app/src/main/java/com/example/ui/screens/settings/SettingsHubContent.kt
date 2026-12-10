@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Animation
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Dock
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
@@ -249,6 +250,14 @@ fun SettingsHubContent(
                     title = stringResource(R.string.settings_subscreen_dock_layout_title),
                     subtitle = stringResource(R.string.settings_subscreen_dock_layout_subtitle),
                     onClick = { onNavigateSubScreen(SettingsSubScreen.DOCK_LAYOUT) }
+                )
+                HorizontalDivider()
+                SettingsNavigationItem(
+                    icon = Icons.Default.Folder,
+                    title = stringResource(R.string.settings_subscreen_folder_layout_title),
+                    subtitle = stringResource(R.string.settings_subscreen_folder_layout_subtitle),
+                    onClick = { onNavigateSubScreen(SettingsSubScreen.FOLDER_LAYOUT) },
+                    modifier = Modifier.testTag("settings_hub_folder_layout")
                 )
                 HorizontalDivider()
                 SettingsNavigationItem(

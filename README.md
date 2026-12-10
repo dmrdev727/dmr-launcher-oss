@@ -36,13 +36,19 @@ A clean, lightweight, and highly customisable open-source Android home screen la
 
 ## Building from Source
 
-1. Clone the repository:
+1. Clone the repository and check out the latest tagged release for a stable, reproducible build (`main` may contain untested work-in-progress changes):
    ```bash
    git clone https://github.com/dmrdev727/dmr-launcher-oss.git
+   cd dmr-launcher-oss
+   git checkout "$(git tag --sort=-v:refname | head -n 1)"
    ```
 2. Open the project in Android Studio or build with Gradle (JDK 17+ / Android SDK 36):
    ```bash
+   # Unsigned release APK (matches the reproducible F-Droid build)
    ./gradlew assembleRelease
+
+   # Or build an installable debug APK
+   ./gradlew assembleDebug
    ```
 3. Run the local Robolectric unit test suite:
    ```bash

@@ -121,9 +121,23 @@ fun FolderDialog(
     val animationSpeedMultiplier = settings?.animationSpeedMultiplier ?: "Normal (1.0x)"
     val enableAnimations = settings?.enableAnimations ?: true
     val configuredFolderColumns = (settings?.folderColumns ?: 3).coerceIn(1, 10)
-    val actionButtonCount = 1 +
-        (if (onAddMoreApps != null) 1 else 0) +
-        (if (folder.items.size > 1 && onReorderItems != null) 1 else 0)
+    val isEmptyFolder = folder.items.isEmpty()
+
+    // When a folder is empty, always keep the title and all three title bar buttons visible
+    val showTitleName = isEmptyFolder || (settings?.showFolderTitleName ?: true)
+    val showAddButton = (isEmptyFolder || (settings?.showFolderAddButton ?: true)) &&
+        (isEmptyFolder || onAddMoreApps != null)
+    val showReorderButton = if (isEmptyFolder) {
+        true
+    } else {
+        (settings?.showFolderReorderButton ?: true) && folder.items.size > 1 && onReorderItems != null
+    }
+    val showCloseButton = isEmptyFolder || (settings?.showFolderCloseButton ?: true)
+    val showTitleBar = showTitleName || showAddButton || showReorderButton || showCloseButton
+    val visibleActionButtonCount =
+        (if (showAddButton) 1 else 0) +
+        (if (showReorderButton) 1 else 0) +
+        (if (showCloseButton) 1 else 0)
 
     val coroutineScope = rememberCoroutineScope()
     var isClosing by remember { mutableStateOf(false) }
@@ -133,6 +147,25 @@ fun FolderDialog(
     val closeButtonFocusRequester = remember { FocusRequester() }
     val addAppsButtonFocusRequester = remember { FocusRequester() }
     val rearrangeButtonFocusRequester = remember { FocusRequester() }
+
+    val focusHeaderAction: () -> Boolean = {
+        val target = when {
+            showCloseButton -> closeButtonFocusRequester
+            showReorderButton -> rearrangeButtonFocusRequester
+            showAddButton -> addAppsButtonFocusRequester
+            else -> null
+        }
+        if (target != null) {
+            try {
+                target.requestFocus()
+                true
+            } catch (_: Exception) {
+                false
+            }
+        } else {
+            false
+        }
+    }
 
     val speedMult = AnimationHelper.getDurationMultiplier(animationSpeedMultiplier, enableAnimations)
     val isFolderAnimated = enableAnimations && speedMult > 0f && !folderAnimationType.equals("Instant", ignoreCase = true)
@@ -150,7 +183,7 @@ fun FolderDialog(
             if (folder.items.isNotEmpty()) {
                 firstItemFocusRequester.requestFocus()
             } else {
-                closeButtonFocusRequester.requestFocus()
+                focusHeaderAction()
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -281,8 +314,12 @@ fun FolderDialog(
                     iconLabelFontSizeSp = settings?.iconLabelFontSizeSp ?: 11,
                     availableWidthDp = maxWidth,
                     availableHeightDp = maxHeight,
-                    actionButtonCount = actionButtonCount,
-                    safetyMarginDp = safetyMarginDp
+                    actionButtonCount = visibleActionButtonCount,
+                    safetyMarginDp = safetyMarginDp,
+                    enableLabelTextWrapping = settings?.enableLabelTextWrapping ?: true,
+                    hasVisibleTitleBar = showTitleBar,
+                    folderWindowHeightMode = settings?.folderWindowHeightMode ?: "ADAPTABLE",
+                    folderWindowMaxRows = settings?.folderWindowMaxRows ?: 3
                 )
                 val resolvedOrigin = containerOriginOnScreen ?: Offset(fallbackOriginX, fallbackOriginY)
                 val anchorCenterLocal = anchorBoundsInScreen?.center?.minus(resolvedOrigin)
@@ -322,159 +359,177 @@ fun FolderDialog(
                                     .fillMaxWidth()
                                     .padding(horizontal = layoutSpec.cardHorizontalPaddingDp, vertical = 20.dp)
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
+                                if (showTitleBar) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = if (showTitleName) Arrangement.SpaceBetween else Arrangement.End,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .testTag("folder_dialog_title_bar")
+                                    ) {
+                                        if (showTitleName) {
+                                            Text(
+                                                text = folder.name,
+                                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .testTag("folder_dialog_title")
+                                            )
+                                        }
+                                        if (visibleActionButtonCount > 0) {
+                                            Row {
+                                                if (showAddButton) {
+                                                    val addInteraction = remember { MutableInteractionSource() }
+                                                    val isAddFocused by addInteraction.collectIsFocusedAsState()
+
+                                                    IconButton(
+                                                        onClick = { onAddMoreApps?.invoke(folder) },
+                                                        enabled = onAddMoreApps != null,
+                                                        interactionSource = addInteraction,
+                                                        modifier = Modifier
+                                                            .testTag("folder_add_button")
+                                                            .focusRequester(addAppsButtonFocusRequester)
+                                                            .accessibleFocusBorder(shape = CircleShape, isFocused = isAddFocused)
+                                                            .onPreviewKeyEvent { event ->
+                                                                if (NavigationKeyHelper.isDirectionDown(event) && folder.items.isNotEmpty()) {
+                                                                    try {
+                                                                        firstItemFocusRequester.requestFocus()
+                                                                        true
+                                                                    } catch (e: Exception) {
+                                                                        false
+                                                                    }
+                                                                } else false
+                                                            }
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = Icons.Default.Add,
+                                                            contentDescription = stringResource(R.string.folder_add_apps_cd),
+                                                            tint = MaterialTheme.colorScheme.primary
+                                                        )
+                                                    }
+                                                }
+                                                if (showReorderButton) {
+                                                    val rearrangeInteraction = remember { MutableInteractionSource() }
+                                                    val isRearrangeFocused by rearrangeInteraction.collectIsFocusedAsState()
+                                                    val canReorder = folder.items.size > 1 && onReorderItems != null
+
+                                                    IconButton(
+                                                        onClick = { showRearrangeDialog = true },
+                                                        enabled = canReorder,
+                                                        interactionSource = rearrangeInteraction,
+                                                        modifier = Modifier
+                                                            .testTag("folder_rearrange_button")
+                                                            .focusRequester(rearrangeButtonFocusRequester)
+                                                            .accessibleFocusBorder(shape = CircleShape, isFocused = isRearrangeFocused)
+                                                            .onPreviewKeyEvent { event ->
+                                                                if (NavigationKeyHelper.isDirectionDown(event) && folder.items.isNotEmpty()) {
+                                                                    try {
+                                                                        firstItemFocusRequester.requestFocus()
+                                                                        true
+                                                                    } catch (e: Exception) {
+                                                                        false
+                                                                    }
+                                                                } else false
+                                                            }
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = Icons.Default.SwapVert,
+                                                            contentDescription = stringResource(R.string.folder_rearrange_apps_cd),
+                                                            tint = if (canReorder) {
+                                                                MaterialTheme.colorScheme.primary
+                                                            } else {
+                                                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                                                            }
+                                                        )
+                                                    }
+                                                }
+                                                if (showCloseButton) {
+                                                    val closeInteraction = remember { MutableInteractionSource() }
+                                                    val isCloseFocused by closeInteraction.collectIsFocusedAsState()
+
+                                                    IconButton(
+                                                        onClick = { dismissAnimated() },
+                                                        interactionSource = closeInteraction,
+                                                        modifier = Modifier
+                                                            .testTag("folder_close_button")
+                                                            .focusRequester(closeButtonFocusRequester)
+                                                            .accessibleFocusBorder(shape = CircleShape, isFocused = isCloseFocused)
+                                                            .onPreviewKeyEvent { event ->
+                                                                if (NavigationKeyHelper.isDirectionDown(event) && folder.items.isNotEmpty()) {
+                                                                    try {
+                                                                        firstItemFocusRequester.requestFocus()
+                                                                        true
+                                                                    } catch (e: Exception) {
+                                                                        false
+                                                                    }
+                                                                } else false
+                                                            }
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = Icons.Default.Close,
+                                                            contentDescription = stringResource(R.string.folder_close_cd),
+                                                            tint = MaterialTheme.colorScheme.onSurface
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                }
+
+                                if (folder.items.isEmpty()) {
                                     Text(
-                                        text = folder.name,
-                                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f)
+                                        text = stringResource(R.string.folder_empty_message),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
-                        Row {
-                            if (onAddMoreApps != null) {
-                                val addInteraction = remember { MutableInteractionSource() }
-                                val isAddFocused by addInteraction.collectIsFocusedAsState()
+                                } else {
+                                    LazyVerticalGrid(
+                                        columns = GridCells.Fixed(layoutSpec.effectiveColumns),
+                                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(layoutSpec.gridHorizontalSpacingDp),
+                                        modifier = Modifier
+                                            .testTag("folder_dialog_grid")
+                                            .fillMaxWidth()
+                                            .heightIn(max = layoutSpec.maxGridHeightDp)
+                                    ) {
+                                        itemsIndexed(
+                                            items = folder.items,
+                                            key = { index, item -> "${item.id}_${item.label}_$index" }
+                                        ) { index, item ->
+                                            val itemHasNotification = enableNotificationIndicators && item is LauncherShortcut.App && notificationPackages.contains(item.packageName)
+                                            val isTopRow = (index < layoutSpec.effectiveColumns)
 
-                                IconButton(
-                                    onClick = { onAddMoreApps(folder) },
-                                    interactionSource = addInteraction,
-                                    modifier = Modifier
-                                        .focusRequester(addAppsButtonFocusRequester)
-                                        .accessibleFocusBorder(shape = CircleShape, isFocused = isAddFocused)
-                                        .onPreviewKeyEvent { event ->
-                                            if (NavigationKeyHelper.isDirectionDown(event) && folder.items.isNotEmpty()) {
-                                                try {
-                                                    firstItemFocusRequester.requestFocus()
-                                                    true
-                                                } catch (e: Exception) {
-                                                    false
+                                            FolderGridItem(
+                                                item = item,
+                                                settings = settings,
+                                                hasNotification = itemHasNotification,
+                                                iconSize = layoutSpec.effectiveIconBaseSizeDp,
+                                                focusRequester = if (index == 0) firstItemFocusRequester else null,
+                                                onDirectionalKey = { isUp, _, _, _ ->
+                                                    if (isUp && isTopRow) {
+                                                        focusHeaderAction()
+                                                    } else {
+                                                        false
+                                                    }
+                                                },
+                                                onClick = {
+                                                    onShortcutClick(item)
+                                                    dismissAnimated()
+                                                },
+                                                onLongClick = {
+                                                    selectedShortcutForContext = item
                                                 }
-                                            } else false
+                                            )
                                         }
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Add,
-                                        contentDescription = stringResource(R.string.folder_add_apps_cd),
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
+                                    }
                                 }
                             }
-                            if (folder.items.size > 1 && onReorderItems != null) {
-                                val rearrangeInteraction = remember { MutableInteractionSource() }
-                                val isRearrangeFocused by rearrangeInteraction.collectIsFocusedAsState()
-
-                                IconButton(
-                                    onClick = { showRearrangeDialog = true },
-                                    interactionSource = rearrangeInteraction,
-                                    modifier = Modifier
-                                        .focusRequester(rearrangeButtonFocusRequester)
-                                        .accessibleFocusBorder(shape = CircleShape, isFocused = isRearrangeFocused)
-                                        .onPreviewKeyEvent { event ->
-                                            if (NavigationKeyHelper.isDirectionDown(event) && folder.items.isNotEmpty()) {
-                                                try {
-                                                    firstItemFocusRequester.requestFocus()
-                                                    true
-                                                } catch (e: Exception) {
-                                                    false
-                                                }
-                                            } else false
-                                        }
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.SwapVert,
-                                        contentDescription = stringResource(R.string.folder_rearrange_apps_cd),
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            }
-                            val closeInteraction = remember { MutableInteractionSource() }
-                            val isCloseFocused by closeInteraction.collectIsFocusedAsState()
-
-                            IconButton(
-                                onClick = { dismissAnimated() },
-                                interactionSource = closeInteraction,
-                                modifier = Modifier
-                                    .focusRequester(closeButtonFocusRequester)
-                                    .accessibleFocusBorder(shape = CircleShape, isFocused = isCloseFocused)
-                                    .onPreviewKeyEvent { event ->
-                                        if (NavigationKeyHelper.isDirectionDown(event) && folder.items.isNotEmpty()) {
-                                            try {
-                                                firstItemFocusRequester.requestFocus()
-                                                true
-                                            } catch (e: Exception) {
-                                                false
-                                            }
-                                        } else false
-                                    }
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = stringResource(R.string.folder_close_cd),
-                                    tint = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    if (folder.items.isEmpty()) {
-                        Text(
-                            text = stringResource(R.string.folder_empty_message),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    } else {
-                        LazyVerticalGrid(
-                            columns = GridCells.Fixed(layoutSpec.effectiveColumns),
-                            verticalArrangement = Arrangement.spacedBy(16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(layoutSpec.gridHorizontalSpacingDp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(max = layoutSpec.maxGridHeightDp)
-                        ) {
-                            itemsIndexed(
-                                items = folder.items,
-                                key = { index, item -> "${item.id}_${item.label}_$index" }
-                            ) { index, item ->
-                                val itemHasNotification = enableNotificationIndicators && item is LauncherShortcut.App && notificationPackages.contains(item.packageName)
-                                val isTopRow = (index < layoutSpec.effectiveColumns)
-
-                                FolderGridItem(
-                                    item = item,
-                                    settings = settings,
-                                    hasNotification = itemHasNotification,
-                                    iconSize = layoutSpec.effectiveIconBaseSizeDp,
-                                    focusRequester = if (index == 0) firstItemFocusRequester else null,
-                                    onDirectionalKey = { isUp, _, _, _ ->
-                                        if (isUp && isTopRow) {
-                                            try {
-                                                closeButtonFocusRequester.requestFocus()
-                                                true
-                                            } catch (e: Exception) {
-                                                false
-                                            }
-                                        } else {
-                                            false
-                                        }
-                                    },
-                                    onClick = {
-                                        onShortcutClick(item)
-                                        dismissAnimated()
-                                    },
-                                    onLongClick = {
-                                        selectedShortcutForContext = item
-                                    }
-                                )
-                            }
-                        }
-                    }
-                }
                         }
                     }
                 ) { measurables, constraints ->
@@ -487,7 +542,8 @@ fun FolderDialog(
                         cardWidthPx = placeable.width,
                         cardHeightPx = placeable.height,
                         safetyMarginPx = safetyMarginPx,
-                        anchorCenterLocal = anchorCenterLocal
+                        anchorCenterLocal = anchorCenterLocal,
+                        locationSetting = settings?.folderWindowLocation ?: "ICON_CENTRED"
                     )
                     layout(constraints.maxWidth, constraints.maxHeight) {
                         placeable.place(offset.x, offset.y)

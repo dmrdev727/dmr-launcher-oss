@@ -8,6 +8,7 @@ import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Animation
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Notifications
@@ -147,6 +148,16 @@ val DMR_LAUNCHER_SETTINGS_CATALOG = listOf(
         titleResId = R.string.search_catalog_dock_layout_title,
         descriptionResId = R.string.search_catalog_dock_layout_desc,
         keywordsResId = R.string.search_catalog_dock_layout_keywords
+    ),
+    LauncherSettingSearchItem(
+        title = "Folder Layout Settings",
+        description = "Configure folder columns, open window position, row height, and title bar",
+        destinationKey = "FOLDER_LAYOUT",
+        keywords = listOf("folder", "columns", "window", "location", "position", "left", "centre", "center", "right", "height", "rows", "scroll", "title", "bar", "add", "reorder", "close"),
+        iconVector = Icons.Default.Folder,
+        titleResId = R.string.search_catalog_folder_layout_title,
+        descriptionResId = R.string.search_catalog_folder_layout_desc,
+        keywordsResId = R.string.search_catalog_folder_layout_keywords
     ),
     LauncherSettingSearchItem(
         title = "Widget Configuration",

@@ -411,6 +411,10 @@ fun LauncherNavGraph(
                                 onNavigateToSettingsSubScreen(SettingsSubScreen.DOCK_LAYOUT)
                                 onNavigate(LauncherScreen.SETTINGS)
                             }
+                            "FOLDER_LAYOUT" -> {
+                                onNavigateToSettingsSubScreen(SettingsSubScreen.FOLDER_LAYOUT)
+                                onNavigate(LauncherScreen.SETTINGS)
+                            }
                             "WIDGET_CONFIGURATION" -> {
                                 onNavigateToSettingsSubScreen(SettingsSubScreen.WIDGET_CONFIGURATION)
                                 onNavigate(LauncherScreen.SETTINGS)

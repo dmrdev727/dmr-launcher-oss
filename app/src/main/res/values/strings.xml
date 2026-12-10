@@ -53,7 +53,9 @@
     <string name="settings_subscreen_notification_indicators_title">Notification Indicators</string>
     <string name="settings_subscreen_notification_indicators_subtitle">Badges, dots, icons, and status bar mirrors</string>
     <string name="settings_subscreen_dock_layout_title">Dock Layout</string>
-    <string name="settings_subscreen_dock_layout_subtitle">Row and column counts, gestures, padding, and folder grid</string>
+    <string name="settings_subscreen_dock_layout_subtitle">Row and column counts, gestures, and dock padding</string>
+    <string name="settings_subscreen_folder_layout_title">Folder Layout</string>
+    <string name="settings_subscreen_folder_layout_subtitle">Columns, open folder window position, height, and title bar</string>
     <string name="settings_subscreen_widget_configuration_title">Widget Configuration</string>
     <string name="settings_subscreen_widget_configuration_subtitle">Live preview, multi-widget layouts, swipe isolation, sizing, and order</string>
     <string name="settings_subscreen_app_drawer_layout_title">App Drawer Layout</string>
@@ -932,6 +934,10 @@
     <string name="search_catalog_dock_layout_desc">Configure home dock rows, slots, widgets, app names, padding</string>
     <!-- Comma-separated search keywords for Dock Layout Settings; preserve commas between terms. -->
     <string name="search_catalog_dock_layout_keywords">dock, home, rows, slots, bottom, bar, padding, indicator</string>
+    <string name="search_catalog_folder_layout_title">Folder Layout Settings</string>
+    <string name="search_catalog_folder_layout_desc">Configure folder columns, open window position, row height, and title bar</string>
+    <!-- Comma-separated search keywords for Folder Layout Settings; preserve commas between terms. -->
+    <string name="search_catalog_folder_layout_keywords">folder, columns, window, location, position, left, centre, center, right, height, rows, scroll, title, bar, add, reorder, close</string>
     <string name="search_catalog_widget_config_title">Widget Configuration</string>
     <string name="search_catalog_widget_config_desc">Preview widgets live, choose multi-widget layouts, reorder, and adjust sizing</string>
     <!-- Comma-separated search keywords for Widget Configuration; preserve commas between terms. -->
@@ -1058,4 +1064,29 @@
     <string name="colour_creator_entity_notification_indicator">Notification Indicator</string>
     <string name="colour_creator_entity_website_shortcut_icon">Website Shortcut Icon</string>
     <string name="website_shortcuts_custom_hex_label">Icon Hex Colour</string>
+
+    <!-- Folder Layout Spoke -->
+    <string name="folder_layout_grid_window_header">GRID &amp; WINDOW</string>
+    <string name="folder_layout_window_location_title">Open Folder Window Location</string>
+    <string name="folder_layout_window_location_subtitle">Choose where the open folder window sits along the bottom of the screen</string>
+    <string name="folder_location_icon_centred">Centred on Icon</string>
+    <string name="folder_location_left">Left</string>
+    <string name="folder_location_centre">Centre</string>
+    <string name="folder_location_right">Right</string>
+    <string name="folder_layout_window_height_title">Open Folder Window Height</string>
+    <string name="folder_layout_window_height_subtitle">Resize automatically to contents or cap height to a fixed number of rows</string>
+    <string name="folder_height_adaptable">Adaptable to Contents</string>
+    <string name="folder_height_specific_rows">Specific Icon Rows</string>
+    <string name="folder_layout_max_rows_title">Maximum Visible Icon Rows</string>
+    <string name="folder_layout_max_rows_subtitle">Scrolls vertically when a folder contains more icons than fit</string>
+    <plurals name="folder_layout_rows_count_format">
+        <item quantity="one">%1$d row</item>
+        <item quantity="other">%1$d rows</item>
+    </plurals>
+    <string name="folder_layout_title_bar_header">OPEN FOLDER TITLE BAR</string>
+    <string name="folder_layout_title_bar_hint">Choose which items appear in the open folder header. If all four are hidden, only icons appear unless the folder is empty.</string>
+    <string name="folder_layout_chip_name">Folder Name</string>
+    <string name="folder_layout_chip_add">Add to Folder</string>
+    <string name="folder_layout_chip_reorder">Re-order Folder</string>
+    <string name="folder_layout_chip_close">Close Button</string>
 </resources>

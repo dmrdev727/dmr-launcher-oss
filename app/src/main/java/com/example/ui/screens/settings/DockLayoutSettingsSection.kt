@@ -200,22 +200,6 @@ fun SettingsDockLayoutContent(
                     displayValue = stringResource(R.string.dock_padding_dp_format, draftSettings.dockBottomPaddingDp),
                     uiStyle = draftSettings.uiStyle
                 )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                SettingsSliderItem(
-                    title = stringResource(R.string.dock_folder_columns_title),
-                    value = draftSettings.folderColumns.toFloat(),
-                    onValueChange = { valFloat ->
-                        onSettingsChange(draftSettings.copy(folderColumns = valFloat.toInt()))
-                    },
-                    valueRange = 1f..10f,
-                    steps = 8,
-                    stepIncrement = 1f,
-                    displayValue = draftSettings.folderColumns.toString(),
-                    uiStyle = draftSettings.uiStyle,
-                    modifier = Modifier.testTag("folder_columns_slider")
-                )
             }
         }
 

@@ -67,7 +67,14 @@ class LauncherBackupManager(
                 put("disableEmptyDockTap", currentSettings.disableEmptyDockTap)
                 put("dockSlotCount", currentSettings.dockSlotCount)
                 put("dockRowCount", currentSettings.dockRowCount)
-                put("folderColumns", currentSettings.folderColumns)
+                put("folderColumns", currentSettings.folderColumns.coerceIn(1, 10))
+                put("folderWindowLocation", currentSettings.folderWindowLocation)
+                put("folderWindowHeightMode", currentSettings.folderWindowHeightMode)
+                put("folderWindowMaxRows", currentSettings.folderWindowMaxRows.coerceIn(1, 7))
+                put("showFolderTitleName", currentSettings.showFolderTitleName)
+                put("showFolderAddButton", currentSettings.showFolderAddButton)
+                put("showFolderReorderButton", currentSettings.showFolderReorderButton)
+                put("showFolderCloseButton", currentSettings.showFolderCloseButton)
                 put("appDrawerRows", currentSettings.appDrawerRows)
                 put("appDrawerColumns", currentSettings.appDrawerColumns)
                 put("portraitAppDrawerRows", currentSettings.portraitAppDrawerRows)
@@ -455,7 +462,14 @@ class LauncherBackupManager(
                 disableEmptyDockTap = setObj.optBoolean("disableEmptyDockTap", old.disableEmptyDockTap),
                 dockSlotCount = setObj.optInt("dockSlotCount", old.dockSlotCount),
                 dockRowCount = setObj.optInt("dockRowCount", old.dockRowCount),
-                folderColumns = setObj.optInt("folderColumns", old.folderColumns),
+                folderColumns = setObj.optInt("folderColumns", old.folderColumns).coerceIn(1, 10),
+                folderWindowLocation = setObj.optString("folderWindowLocation", old.folderWindowLocation),
+                folderWindowHeightMode = setObj.optString("folderWindowHeightMode", old.folderWindowHeightMode),
+                folderWindowMaxRows = setObj.optInt("folderWindowMaxRows", old.folderWindowMaxRows).coerceIn(1, 7),
+                showFolderTitleName = setObj.optBoolean("showFolderTitleName", old.showFolderTitleName),
+                showFolderAddButton = setObj.optBoolean("showFolderAddButton", old.showFolderAddButton),
+                showFolderReorderButton = setObj.optBoolean("showFolderReorderButton", old.showFolderReorderButton),
+                showFolderCloseButton = setObj.optBoolean("showFolderCloseButton", old.showFolderCloseButton),
                 appDrawerRows = setObj.optInt("appDrawerRows", old.appDrawerRows),
                 appDrawerColumns = setObj.optInt("appDrawerColumns", old.appDrawerColumns),
                 portraitAppDrawerRows = setObj.optInt("portraitAppDrawerRows", old.portraitAppDrawerRows),

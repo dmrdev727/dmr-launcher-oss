@@ -93,7 +93,14 @@ class LauncherSettingsSerializer(
             disableEmptyDockTap = prefs.getBoolean("disableEmptyDockTap", false),
             dockSlotCount = prefs.getInt("dockSlotCount", 5),
             dockRowCount = prefs.getInt("dockRowCount", 1),
-            folderColumns = prefs.getInt("folderColumns", 3),
+            folderColumns = prefs.getInt("folderColumns", 3).coerceIn(1, 10),
+            folderWindowLocation = prefs.getString("folderWindowLocation", "ICON_CENTRED") ?: "ICON_CENTRED",
+            folderWindowHeightMode = prefs.getString("folderWindowHeightMode", "ADAPTABLE") ?: "ADAPTABLE",
+            folderWindowMaxRows = prefs.getInt("folderWindowMaxRows", 3).coerceIn(1, 7),
+            showFolderTitleName = prefs.getBoolean("showFolderTitleName", true),
+            showFolderAddButton = prefs.getBoolean("showFolderAddButton", true),
+            showFolderReorderButton = prefs.getBoolean("showFolderReorderButton", true),
+            showFolderCloseButton = prefs.getBoolean("showFolderCloseButton", true),
             appDrawerRows = prefs.getInt("appDrawerRows", 6),
             appDrawerColumns = prefs.getInt("appDrawerColumns", 4),
             portraitAppDrawerRows = prefs.getInt("portraitAppDrawerRows", 6),
@@ -216,7 +223,14 @@ class LauncherSettingsSerializer(
             putBoolean("disableEmptyDockTap", updated.disableEmptyDockTap)
             putInt("dockSlotCount", updated.dockSlotCount)
             putInt("dockRowCount", updated.dockRowCount)
-            putInt("folderColumns", updated.folderColumns)
+            putInt("folderColumns", updated.folderColumns.coerceIn(1, 10))
+            putString("folderWindowLocation", updated.folderWindowLocation)
+            putString("folderWindowHeightMode", updated.folderWindowHeightMode)
+            putInt("folderWindowMaxRows", updated.folderWindowMaxRows.coerceIn(1, 7))
+            putBoolean("showFolderTitleName", updated.showFolderTitleName)
+            putBoolean("showFolderAddButton", updated.showFolderAddButton)
+            putBoolean("showFolderReorderButton", updated.showFolderReorderButton)
+            putBoolean("showFolderCloseButton", updated.showFolderCloseButton)
             putInt("appDrawerRows", updated.appDrawerRows)
             putInt("appDrawerColumns", updated.appDrawerColumns)
             putInt("portraitAppDrawerRows", updated.portraitAppDrawerRows)

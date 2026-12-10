@@ -38,6 +38,7 @@ class SettingsBottomBlankSpaceTest {
             SettingsSubScreen.ICON_APPEARANCE,
             SettingsSubScreen.NOTIFICATION_INDICATORS,
             SettingsSubScreen.DOCK_LAYOUT,
+            SettingsSubScreen.FOLDER_LAYOUT,
             SettingsSubScreen.WIDGET_CONFIGURATION,
             SettingsSubScreen.APP_DRAWER_LAYOUT,
             SettingsSubScreen.SEARCH,
@@ -118,17 +119,17 @@ class SettingsBottomBlankSpaceTest {
             .performScrollTo()
         composeTestRule.waitForIdle()
 
-        val bottomSliderBoundsBefore = composeTestRule.onNodeWithTag("folder_columns_slider")
+        val bottomSliderBoundsBefore = composeTestRule.onNodeWithText("Dock Lower Padding")
             .fetchSemanticsNode().boundsInRoot
 
-        // Modify the bottom-most setting (Folder Columns slider increase button)
-        composeTestRule.onNodeWithContentDescription("Increase Folder Columns")
+        // Modify the bottom-most setting (Dock Lower Padding slider increase button)
+        composeTestRule.onNodeWithContentDescription("Increase Dock Lower Padding")
             .performClick()
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithTag("settings_apply_button").assertIsDisplayed()
 
-        val bottomSliderBoundsAfter = composeTestRule.onNodeWithTag("folder_columns_slider")
+        val bottomSliderBoundsAfter = composeTestRule.onNodeWithText("Dock Lower Padding")
             .fetchSemanticsNode().boundsInRoot
         val bannerBounds = composeTestRule.onNodeWithTag("settings_bottom_bar")
             .fetchSemanticsNode().boundsInRoot
