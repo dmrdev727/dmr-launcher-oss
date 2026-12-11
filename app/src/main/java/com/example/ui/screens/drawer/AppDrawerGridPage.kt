@@ -119,15 +119,6 @@ fun AppDrawerGridPage(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxSize()
-                                .pointerInput(shortcut) {
-                                    detectTapGestures(
-                                        onLongPress = {
-                                            if (shortcut == null) {
-                                                onBlankSpaceLongClick()
-                                            }
-                                        }
-                                    )
-                                }
                         ) {
                             if (shortcut != null) {
                                 val hasNotification = enableNotificationIndicators && shortcut is LauncherShortcut.App && notificationPackages.contains(shortcut.packageName)

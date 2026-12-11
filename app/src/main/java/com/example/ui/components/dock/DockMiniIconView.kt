@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.sp
 import com.example.data.model.LauncherShortcut
 import com.example.ui.components.AdaptiveIconCheckCache
 import com.example.ui.components.createLauncherColorFilter
-import com.example.ui.components.extractAdaptiveIcon
 import com.example.ui.components.getAdaptiveIconShape
 import com.example.ui.components.renderAdaptiveIconBitmap
 import com.example.ui.components.renderThemedAdaptiveIcon
@@ -63,55 +62,72 @@ fun MiniIconView(
                 is LauncherShortcut.App -> {
                     val context = LocalContext.current
                     val isAdaptive = remember(shortcut.packageName, shortcut.icon, context) {
-                        AdaptiveIconCheckCache.isAdaptive(shortcut.packageName, context, shortcut.icon)
+                        try {
+                            AdaptiveIconCheckCache.isAdaptive(shortcut.packageName, context, shortcut.icon)
+                        } catch (_: Throwable) {
+                            false
+                        }
                     }
                     val itemShape = remember(enableAdaptiveIcons, enableLegacyAdaptiveIcons, isAdaptive, definedShape) {
                         if (enableAdaptiveIcons && (isAdaptive || enableLegacyAdaptiveIcons)) definedShape else androidx.compose.ui.graphics.RectangleShape
                     }
                     val themePrimary = MaterialTheme.colorScheme.primary
                     val themeContainer = MaterialTheme.colorScheme.secondaryContainer
-                    val bitmap = remember(shortcut.packageName, shortcut.icon, enableAdaptiveIcons, enableLegacyAdaptiveIcons, enableThemedAdaptiveIcons, themePrimary, themeContainer, context) {
+                    val bitmap = remember(shortcut.packageName, shortcut.className, shortcut.icon, enableAdaptiveIcons, enableLegacyAdaptiveIcons, enableThemedAdaptiveIcons, themePrimary, themeContainer, context) {
                         val drawable = shortcut.icon ?: run {
                             try {
-                                context.packageManager.getApplicationIcon(shortcut.packageName)
+                                if (shortcut.className.isNotBlank()) {
+                                    context.packageManager.getActivityIcon(
+                                        android.content.ComponentName(shortcut.packageName, shortcut.className)
+                                    )
+                                } else {
+                                    context.packageManager.getApplicationIcon(shortcut.packageName)
+                                }
                             } catch (_: Throwable) {
-                                null
+                                try {
+                                    context.packageManager.getApplicationIcon(shortcut.packageName)
+                                } catch (_: Throwable) {
+                                    null
+                                }
                             }
                         } ?: return@remember null
                         val targetSize = 72
-                        if (enableAdaptiveIcons) {
-                            if (enableThemedAdaptiveIcons) {
-                                renderThemedAdaptiveIcon(
-                                    drawable = drawable,
-                                    size = targetSize,
-                                    primaryColor = themePrimary,
-                                    containerColor = themeContainer,
-                                    enableLegacyReshaping = enableLegacyAdaptiveIcons,
-                                    isMiniPreview = true
-                                )
+                        try {
+                            if (enableAdaptiveIcons) {
+                                if (enableThemedAdaptiveIcons) {
+                                    renderThemedAdaptiveIcon(
+                                        drawable = drawable,
+                                        size = targetSize,
+                                        primaryColor = themePrimary,
+                                        containerColor = themeContainer,
+                                        enableLegacyReshaping = enableLegacyAdaptiveIcons,
+                                        isMiniPreview = true
+                                    )
+                                } else {
+                                    renderAdaptiveIconBitmap(
+                                        drawable = drawable,
+                                        size = targetSize,
+                                        accentColor = themePrimary,
+                                        enableLegacyReshaping = enableLegacyAdaptiveIcons,
+                                        isMiniPreview = true
+                                    )
+                                }
                             } else {
-                                renderAdaptiveIconBitmap(
-                                    drawable = drawable,
-                                    size = targetSize,
-                                    accentColor = themePrimary,
-                                    enableLegacyReshaping = enableLegacyAdaptiveIcons,
-                                    isMiniPreview = true
-                                )
-                            }
-                        } else {
-                            try {
                                 val width = if (drawable.intrinsicWidth > 0) drawable.intrinsicWidth else targetSize
                                 val height = if (drawable.intrinsicHeight > 0) drawable.intrinsicHeight else targetSize
                                 val bmp = android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888)
                                 val canvas = android.graphics.Canvas(bmp)
-                                val oldBounds = drawable.bounds
-                                drawable.setBounds(0, 0, width, height)
-                                drawable.draw(canvas)
-                                drawable.bounds = oldBounds
+                                val oldBounds = drawable.copyBounds()
+                                try {
+                                    drawable.setBounds(0, 0, width, height)
+                                    drawable.draw(canvas)
+                                } finally {
+                                    drawable.bounds = oldBounds
+                                }
                                 bmp
-                            } catch (e: Throwable) {
-                                null
                             }
+                        } catch (_: Throwable) {
+                            null
                         }
                     }
                     if (bitmap != null) {

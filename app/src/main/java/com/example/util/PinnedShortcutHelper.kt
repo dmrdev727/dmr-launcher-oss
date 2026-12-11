@@ -3,7 +3,6 @@ package com.example.util
 import android.app.ActivityOptions
 import android.content.Context
 import android.content.pm.LauncherApps
-import android.content.pm.ShortcutInfo
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build

@@ -10,7 +10,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import com.example.data.model.LauncherShortcut
-import com.example.ui.components.extractAdaptiveIcon
+import com.example.ui.components.AdaptiveIconApi26Helper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -170,34 +170,22 @@ class DockIconCache(private val context: Context) {
                     val imageFile = File(cacheDir, fileName)
                     try {
                         val density = context.resources.displayMetrics.densityDpi
-                        val adaptive = extractAdaptiveIcon(iconDrawable)
-                        val bmp = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && adaptive != null) {
-                            val size = 192
-                            val b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-                            b.density = density
-                            val canvas = Canvas(b)
-                            val bg = adaptive.background
-                            val fg = adaptive.foreground
-                            val offset = (size * 0.25f).toInt()
-                            if (bg != null) {
-                                bg.setBounds(-offset, -offset, size + offset, size + offset)
-                                bg.draw(canvas)
-                            }
-                            if (fg != null) {
-                                fg.setBounds(-offset, -offset, size + offset, size + offset)
-                                fg.draw(canvas)
-                            }
-                            b
-                        } else {
+                        val adaptiveBmp = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            AdaptiveIconApi26Helper.tryRenderDockCacheBitmap(iconDrawable, 192, density)
+                        } else null
+                        val bmp = adaptiveBmp ?: run {
                             val width = iconDrawable.intrinsicWidth.takeIf { it > 0 } ?: 192
                             val height = iconDrawable.intrinsicHeight.takeIf { it > 0 } ?: 192
                             val b = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
                             b.density = density
                             val canvas = Canvas(b)
-                            val oldBounds = iconDrawable.bounds
-                            iconDrawable.setBounds(0, 0, width, height)
-                            iconDrawable.draw(canvas)
-                            iconDrawable.bounds = oldBounds
+                            val oldBounds = iconDrawable.copyBounds()
+                            try {
+                                iconDrawable.setBounds(0, 0, width, height)
+                                iconDrawable.draw(canvas)
+                            } finally {
+                                iconDrawable.bounds = oldBounds
+                            }
                             b
                         }
 

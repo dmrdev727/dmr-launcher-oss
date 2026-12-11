@@ -204,7 +204,12 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 val filter = PackageChangeReceiverHelper.createPackageChangeIntentFilter()
-                ContextCompat.registerReceiver(this@MainActivity, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    ContextCompat.registerReceiver(this@MainActivity, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+                } else {
+                    @Suppress("UnspecifiedRegisterReceiverFlag")
+                    registerReceiver(receiver, filter)
+                }
                 onDispose {
                     try { unregisterReceiver(receiver) } catch (_: Exception) {}
                 }
@@ -281,6 +286,12 @@ class MainActivity : ComponentActivity() {
                         } else {
                             window.clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
                         }
+                        window.clearFlags(
+                            WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION or
+                                WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
+                        )
+                        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+                        window.statusBarColor = android.graphics.Color.TRANSPARENT
                         window.navigationBarColor = android.graphics.Color.TRANSPARENT
                         val homeLightStatusBars = when (settings.homeStatusBarMode.uppercase()) {
                             "LIGHT" -> false // Light / White icons

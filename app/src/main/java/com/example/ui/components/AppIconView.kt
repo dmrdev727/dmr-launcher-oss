@@ -1,10 +1,12 @@
 package com.example.ui.components
 
+import android.graphics.Bitmap
 import android.graphics.Color as AndroidColor
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -21,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +49,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.LauncherShortcut
 import com.example.util.AnimationHelper
+
+private data class AsyncIconState(
+    val bitmap: Bitmap? = null,
+    val isLoading: Boolean = false
+)
 
 /**
  * Reusable App Icon component handling:
@@ -209,39 +217,71 @@ fun AppIconView(
         ) {
             when (shortcut) {
                 is LauncherShortcut.App -> {
-                    val context = LocalContext.current
                     val density = LocalDensity.current
                     // Compute exact physical target pixel dimension for icon rendering to eliminate wasteful bitmap memory allocation
                     val targetPixelSize = remember(scaledIconSize, density) {
                         with(density) { scaledIconSize.roundToPx() }.coerceIn(64, 256)
                     }
-                    val bitmap = remember(
-                        shortcut.id,
+                    val cacheKey = remember(
                         shortcut.packageName,
                         shortcut.className,
-                        shortcut.icon,
                         enableAdaptiveIcons,
                         enableLegacyAdaptiveIcons,
                         enableThemedAdaptiveIcons,
                         themePrimary,
                         themeContainer,
-                        targetPixelSize,
-                        context
+                        targetPixelSize
                     ) {
-                        getOrRenderAppIconBitmap(
+                        buildAppIconCacheKey(
                             shortcut = shortcut,
                             enableAdaptiveIcons = enableAdaptiveIcons,
                             enableLegacyAdaptiveIcons = enableLegacyAdaptiveIcons,
                             enableThemedAdaptiveIcons = enableThemedAdaptiveIcons,
                             themePrimary = themePrimary,
                             themeContainer = themeContainer,
-                            targetSize = targetPixelSize,
-                            context = context
+                            targetSize = targetPixelSize
                         )
                     }
+                    val cachedBitmap = remember(cacheKey) {
+                        IconBitmapCache.get(cacheKey)
+                    }
+                    val iconState by produceState(
+                        initialValue = AsyncIconState(
+                            bitmap = cachedBitmap,
+                            isLoading = cachedBitmap == null
+                        ),
+                        key1 = cacheKey,
+                        key2 = shortcut.icon,
+                        key3 = context
+                    ) {
+                        val hit = IconBitmapCache.get(cacheKey)
+                        if (hit != null) {
+                            value = AsyncIconState(bitmap = hit, isLoading = false)
+                        } else {
+                            if (!value.isLoading || value.bitmap != null) {
+                                value = AsyncIconState(bitmap = null, isLoading = true)
+                            }
+                            val loaded = try {
+                                getOrRenderAppIconBitmapAsync(
+                                    shortcut = shortcut,
+                                    enableAdaptiveIcons = enableAdaptiveIcons,
+                                    enableLegacyAdaptiveIcons = enableLegacyAdaptiveIcons,
+                                    enableThemedAdaptiveIcons = enableThemedAdaptiveIcons,
+                                    themePrimary = themePrimary,
+                                    themeContainer = themeContainer,
+                                    targetSize = targetPixelSize,
+                                    context = context
+                                )
+                            } catch (_: Throwable) {
+                                null
+                            }
+                            value = AsyncIconState(bitmap = loaded, isLoading = false)
+                        }
+                    }
 
-                    if (bitmap != null) {
-                        val imageBitmap = remember(bitmap) { bitmap.asImageBitmap() }
+                    val loadedBitmap = iconState.bitmap
+                    if (loadedBitmap != null) {
+                        val imageBitmap = remember(loadedBitmap) { loadedBitmap.asImageBitmap() }
                         Image(
                             bitmap = imageBitmap,
                             contentDescription = shortcut.label,
@@ -249,6 +289,13 @@ fun AppIconView(
                             modifier = Modifier
                                 .size(scaledIconSize)
                                 .clip(effectiveShape)
+                        )
+                    } else if (iconState.isLoading) {
+                        Box(
+                            modifier = Modifier
+                                .size(scaledIconSize)
+                                .clip(effectiveShape)
+                                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
                         )
                     } else {
                         DefaultLetterIcon(

@@ -67,7 +67,7 @@ fun AppDrawerPagerContent(
             val listCols = if (isLandscape) settings.landscapeListColumns else settings.portraitListColumns
             HorizontalPager(
                 state = pagerState,
-                beyondViewportPageCount = 1,
+                beyondViewportPageCount = 0,
                 key = { pageIndex -> drawerPages.getOrNull(pageIndex)?.let { "${it.categoryName}_${it.pageIndexInCategory}_$pageIndex" } ?: "page_$pageIndex" },
                 userScrollEnabled = drawerPages.size > 1,
                 modifier = Modifier.fillMaxSize()
@@ -110,7 +110,7 @@ fun AppDrawerPagerContent(
                 CompositionLocalProvider(LocalOverscrollConfiguration provides null) {
                     VerticalPager(
                         state = pagerState,
-                        beyondViewportPageCount = 1,
+                        beyondViewportPageCount = 0,
                         key = { pageIndex -> drawerPages.getOrNull(pageIndex)?.let { "${it.categoryName}_${it.pageIndexInCategory}_$pageIndex" } ?: "page_$pageIndex" },
                         modifier = Modifier.fillMaxSize()
                     ) { pageIndex ->
@@ -155,7 +155,7 @@ fun AppDrawerPagerContent(
             Box(modifier = Modifier.fillMaxSize()) {
                 HorizontalPager(
                     state = pagerState,
-                    beyondViewportPageCount = 1,
+                    beyondViewportPageCount = 0,
                     key = { pageIndex -> drawerPages.getOrNull(pageIndex)?.let { "${it.categoryName}_${it.pageIndexInCategory}_$pageIndex" } ?: "page_$pageIndex" },
                     modifier = Modifier.fillMaxSize()
                 ) { pageIndex ->

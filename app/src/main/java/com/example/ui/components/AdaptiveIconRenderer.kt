@@ -2,7 +2,6 @@ package com.example.ui.components
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.util.LruCache
@@ -18,6 +17,9 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.graphics.drawable.toBitmap
 import com.example.data.model.LauncherShortcut
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.withContext
 
 /**
  * Memory-efficient global LRU cache for rendered app icon bitmaps.
@@ -73,16 +75,17 @@ object AdaptiveIconCheckCache {
     private val cache = LruCache<String, Boolean>(500)
 
     fun isAdaptive(packageName: String, context: android.content.Context?, directDrawable: Drawable? = null): Boolean {
-        // If the direct drawable is already an AdaptiveIconDrawable, immediately confirm and cache
-        if (directDrawable != null && extractAdaptiveIcon(directDrawable) != null) {
-            cache.put(packageName, true)
-            return true
-        }
-
-        cache.get(packageName)?.let { return it }
-        if (context == null) return directDrawable?.let { extractAdaptiveIcon(it) != null } ?: false
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
 
         return try {
+            if (directDrawable != null && isAdaptiveIconDrawable(directDrawable)) {
+                cache.put(packageName, true)
+                return true
+            }
+
+            cache.get(packageName)?.let { return it }
+            if (context == null) return isAdaptiveIconDrawable(directDrawable)
+
             val d = if (packageName == context.packageName) {
                 androidx.core.content.res.ResourcesCompat.getDrawable(
                     context.resources,
@@ -92,7 +95,7 @@ object AdaptiveIconCheckCache {
             } else {
                 context.packageManager.getApplicationIcon(packageName)
             }
-            val result = extractAdaptiveIcon(d) != null
+            val result = isAdaptiveIconDrawable(d)
             cache.put(packageName, result)
             result
         } catch (_: Throwable) {
@@ -127,49 +130,16 @@ fun getAdaptiveIconShape(shapeName: String, enableAdaptiveIcons: Boolean = true)
 }
 
 /**
- * Robustly extracts an AdaptiveIconDrawable if the provided drawable is an adaptive icon
- * or wrapped inside a platform or OEM DrawableWrapper, InsetDrawable, WrappedDrawable, or LayerDrawable.
+ * Returns true when [drawable] is an API 26+ adaptive icon (including wrapped variants).
+ * Always returns false on Android 7.x (API 24/25) without touching [android.graphics.drawable.AdaptiveIconDrawable].
  */
-fun extractAdaptiveIcon(drawable: Drawable?): AdaptiveIconDrawable? {
-    if (drawable == null) return null
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        if (drawable is AdaptiveIconDrawable) return drawable
-        if (drawable is android.graphics.drawable.DrawableWrapper) {
-            val inner = drawable.drawable
-            val extracted = extractAdaptiveIcon(inner)
-            if (extracted != null) return extracted
-        }
-        if (drawable is android.graphics.drawable.InsetDrawable) {
-            val inner = drawable.drawable
-            val extracted = extractAdaptiveIcon(inner)
-            if (extracted != null) return extracted
-        }
-        val unwrapped = DrawableCompat.unwrap<Drawable>(drawable)
-        if (unwrapped !== drawable) {
-            val extracted = extractAdaptiveIcon(unwrapped)
-            if (extracted != null) return extracted
-        }
-        if (drawable is android.graphics.drawable.LayerDrawable) {
-            for (i in 0 until drawable.numberOfLayers) {
-                val layer = drawable.getDrawable(i)
-                val extracted = extractAdaptiveIcon(layer)
-                if (extracted != null) return extracted
-            }
-        }
-        try {
-            val method = drawable.javaClass.getMethod("getDrawable")
-            val wrapped = method.invoke(drawable) as? Drawable
-            val extracted = extractAdaptiveIcon(wrapped)
-            if (extracted != null) return extracted
-        } catch (_: Throwable) {}
-        try {
-            val method = drawable.javaClass.getMethod("getWrappedDrawable")
-            val wrapped = method.invoke(drawable) as? Drawable
-            val extracted = extractAdaptiveIcon(wrapped)
-            if (extracted != null) return extracted
-        } catch (_: Throwable) {}
+fun isAdaptiveIconDrawable(drawable: Drawable?): Boolean {
+    if (drawable == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+    return try {
+        AdaptiveIconApi26Helper.isAdaptiveIcon(drawable)
+    } catch (_: Throwable) {
+        false
     }
-    return null
 }
 
 /**
@@ -188,7 +158,8 @@ private fun isBitmapEmpty(bitmap: Bitmap): Boolean {
 }
 
 /**
- * Safely draws a drawable onto a canvas centered within safe optical bounds.
+ * Safely draws a drawable onto a canvas centered within safe optical bounds,
+ * preserving the caller's original drawable bounds afterwards.
  */
 private fun drawCenteredDrawable(
     drawable: Drawable,
@@ -205,30 +176,35 @@ private fun drawCenteredDrawable(
         canvasSize
     }
 
-    if (intrinsicWidth > 0 && intrinsicHeight > 0) {
-        val aspect = intrinsicWidth.toFloat() / intrinsicHeight.toFloat()
-        val drawW: Int
-        val drawH: Int
-        if (aspect >= 1f) {
-            drawW = targetSize
-            drawH = (targetSize / aspect).toInt().coerceAtLeast(1)
+    val oldBounds = drawable.copyBounds()
+    try {
+        if (intrinsicWidth > 0 && intrinsicHeight > 0) {
+            val aspect = intrinsicWidth.toFloat() / intrinsicHeight.toFloat()
+            val drawW: Int
+            val drawH: Int
+            if (aspect >= 1f) {
+                drawW = targetSize
+                drawH = (targetSize / aspect).toInt().coerceAtLeast(1)
+            } else {
+                drawH = targetSize
+                drawW = (targetSize * aspect).toInt().coerceAtLeast(1)
+            }
+            val left = (canvasSize - drawW) / 2
+            val top = (canvasSize - drawH) / 2
+            drawable.setBounds(left, top, left + drawW, top + drawH)
         } else {
-            drawH = targetSize
-            drawW = (targetSize * aspect).toInt().coerceAtLeast(1)
+            val offset = (canvasSize - targetSize) / 2
+            drawable.setBounds(offset, offset, offset + targetSize, offset + targetSize)
         }
-        val left = (canvasSize - drawW) / 2
-        val top = (canvasSize - drawH) / 2
-        drawable.setBounds(left, top, left + drawW, top + drawH)
-    } else {
-        val offset = (canvasSize - targetSize) / 2
-        drawable.setBounds(offset, offset, offset + targetSize, offset + targetSize)
-    }
 
-    drawable.draw(canvas)
+        drawable.draw(canvas)
+    } finally {
+        drawable.bounds = oldBounds
+    }
 }
 
 /**
- * Renders an adaptive icon into a bitmap, handling foreground safe zones and legacy icon padding.
+ * Renders an adaptive or legacy icon into a bitmap, handling foreground safe zones and legacy icon padding.
  */
 fun renderAdaptiveIconBitmap(
     drawable: Drawable,
@@ -237,43 +213,18 @@ fun renderAdaptiveIconBitmap(
     enableLegacyReshaping: Boolean = true,
     isMiniPreview: Boolean = false
 ): Bitmap {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        try {
+            AdaptiveIconApi26Helper.tryRenderAdaptiveBitmap(drawable, size, ::isBitmapEmpty)?.let {
+                return it
+            }
+        } catch (_: Throwable) {}
+    }
+
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
 
     try {
-        val adaptive = extractAdaptiveIcon(drawable)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && adaptive != null) {
-            val bg = adaptive.background
-            val fg = adaptive.foreground
-
-            // Render background layer
-            if (bg != null) {
-                val bgOffset = (size * 0.25f).toInt()
-                bg.setBounds(-bgOffset, -bgOffset, size + bgOffset, size + bgOffset)
-                bg.draw(canvas)
-            }
-
-            // Render foreground layer directly onto canvas
-            var foregroundDrawn = false
-            if (fg != null) {
-                try {
-                    val fgOffset = (size * 0.25f).toInt()
-                    fg.setBounds(-fgOffset, -fgOffset, size + fgOffset, size + fgOffset)
-                    fg.draw(canvas)
-                    foregroundDrawn = true
-                } catch (_: Throwable) {}
-            }
-
-            if (!foregroundDrawn) {
-                drawable.setBounds(0, 0, size, size)
-                drawable.draw(canvas)
-            }
-
-            if (!isBitmapEmpty(bitmap)) {
-                return bitmap
-            }
-        }
-
         if (enableLegacyReshaping) {
             val bgPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
                 color = accentColor.toArgb()
@@ -284,17 +235,21 @@ fun renderAdaptiveIconBitmap(
             drawCenteredDrawable(drawable, canvas, size, insetFactor = 0f)
         }
     } catch (_: Throwable) {
+        val oldBounds = drawable.copyBounds()
         try {
             drawable.setBounds(0, 0, size, size)
             drawable.draw(canvas)
-        } catch (_: Throwable) {}
+        } catch (_: Throwable) {
+        } finally {
+            drawable.bounds = oldBounds
+        }
     }
 
     return bitmap
 }
 
 /**
- * Renders a themed (monochrome) adaptive icon using system/theme colours.
+ * Renders a themed (monochrome) adaptive or legacy icon using system/theme colours.
  */
 fun renderThemedAdaptiveIcon(
     drawable: Drawable,
@@ -304,6 +259,18 @@ fun renderThemedAdaptiveIcon(
     enableLegacyReshaping: Boolean = true,
     isMiniPreview: Boolean = false
 ): Bitmap {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        try {
+            AdaptiveIconApi26Helper.tryRenderThemedAdaptiveBitmap(
+                drawable = drawable,
+                size = size,
+                primaryArgb = primaryColor.toArgb(),
+                containerArgb = containerColor.toArgb(),
+                isBitmapEmpty = ::isBitmapEmpty
+            )?.let { return it }
+        } catch (_: Throwable) {}
+    }
+
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
 
@@ -313,54 +280,143 @@ fun renderThemedAdaptiveIcon(
         }
         canvas.drawRect(0f, 0f, size.toFloat(), size.toFloat(), bgPaint)
 
-        val adaptive = extractAdaptiveIcon(drawable)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && adaptive != null) {
-            var fgDrawable: Drawable? = null
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                fgDrawable = adaptive.monochrome
-            }
-            if (fgDrawable == null) {
-                fgDrawable = adaptive.foreground
-            }
-
-            var themedDrawn = false
-            if (fgDrawable != null) {
-                try {
-                    val fgBitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-                    val fgCanvas = Canvas(fgBitmap)
-
-                    val offset = (size * 0.25f).toInt()
-                    fgDrawable.setBounds(-offset, -offset, size + offset, size + offset)
-                    val tinted = fgDrawable.mutate()
-                    DrawableCompat.setTint(tinted, primaryColor.toArgb())
-                    tinted.draw(fgCanvas)
-
-                    if (!isBitmapEmpty(fgBitmap)) {
-                        canvas.drawBitmap(fgBitmap, 0f, 0f, null)
-                        themedDrawn = true
-                    }
-                    fgBitmap.recycle()
-                } catch (_: Throwable) {}
-            }
-
-            if (!themedDrawn) {
-                val tinted = drawable.mutate()
-                DrawableCompat.setTint(tinted, primaryColor.toArgb())
-                drawCenteredDrawable(tinted, canvas, size, insetFactor = 0.15f)
-            }
-        } else {
-            val tinted = drawable.mutate()
-            DrawableCompat.setTint(tinted, primaryColor.toArgb())
-            drawCenteredDrawable(tinted, canvas, size, insetFactor = if (enableLegacyReshaping) 0.15f else 0f)
-        }
+        val copy = drawable.constantState?.newDrawable()?.mutate() ?: drawable.mutate()
+        DrawableCompat.setTint(copy, primaryColor.toArgb())
+        drawCenteredDrawable(copy, canvas, size, insetFactor = if (enableLegacyReshaping) 0.15f else 0f)
     } catch (_: Throwable) {
+        val oldBounds = drawable.copyBounds()
         try {
             drawable.setBounds(0, 0, size, size)
             drawable.draw(canvas)
-        } catch (_: Throwable) {}
+        } catch (_: Throwable) {
+        } finally {
+            drawable.bounds = oldBounds
+        }
     }
 
     return bitmap
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+internal val IconLoaderDispatcher = Dispatchers.IO.limitedParallelism(4)
+
+/**
+ * Builds the canonical [IconBitmapCache] key for an app shortcut and rendering configuration.
+ */
+fun buildAppIconCacheKey(
+    shortcut: LauncherShortcut.App,
+    enableAdaptiveIcons: Boolean,
+    enableLegacyAdaptiveIcons: Boolean,
+    enableThemedAdaptiveIcons: Boolean,
+    themePrimary: Color,
+    themeContainer: Color,
+    targetSize: Int = 144
+): String {
+    val effectiveSize = if (targetSize <= 80) 72 else 144
+    return "${shortcut.packageName}_${shortcut.className}_${effectiveSize}_${enableAdaptiveIcons}_${enableLegacyAdaptiveIcons}_${enableThemedAdaptiveIcons}_${themePrimary.toArgb()}_${themeContainer.toArgb()}"
+}
+
+/**
+ * Non-blocking in-memory cache lookup for an already-rendered app icon bitmap.
+ */
+fun getCachedAppIconBitmap(
+    shortcut: LauncherShortcut.App,
+    enableAdaptiveIcons: Boolean,
+    enableLegacyAdaptiveIcons: Boolean,
+    enableThemedAdaptiveIcons: Boolean,
+    themePrimary: Color,
+    themeContainer: Color,
+    targetSize: Int = 144
+): Bitmap? {
+    val cacheKey = buildAppIconCacheKey(
+        shortcut = shortcut,
+        enableAdaptiveIcons = enableAdaptiveIcons,
+        enableLegacyAdaptiveIcons = enableLegacyAdaptiveIcons,
+        enableThemedAdaptiveIcons = enableThemedAdaptiveIcons,
+        themePrimary = themePrimary,
+        themeContainer = themeContainer,
+        targetSize = targetSize
+    )
+    return IconBitmapCache.get(cacheKey)
+}
+
+/**
+ * Asynchronously resolves and rasterises an app icon bitmap off the main thread.
+ */
+suspend fun getOrRenderAppIconBitmapAsync(
+    shortcut: LauncherShortcut.App,
+    enableAdaptiveIcons: Boolean,
+    enableLegacyAdaptiveIcons: Boolean,
+    enableThemedAdaptiveIcons: Boolean,
+    themePrimary: Color,
+    themeContainer: Color,
+    targetSize: Int = 144,
+    context: android.content.Context? = null
+): Bitmap? {
+    getCachedAppIconBitmap(
+        shortcut = shortcut,
+        enableAdaptiveIcons = enableAdaptiveIcons,
+        enableLegacyAdaptiveIcons = enableLegacyAdaptiveIcons,
+        enableThemedAdaptiveIcons = enableThemedAdaptiveIcons,
+        themePrimary = themePrimary,
+        themeContainer = themeContainer,
+        targetSize = targetSize
+    )?.let { return it }
+
+    return withContext(IconLoaderDispatcher) {
+        getOrRenderAppIconBitmap(
+            shortcut = shortcut,
+            enableAdaptiveIcons = enableAdaptiveIcons,
+            enableLegacyAdaptiveIcons = enableLegacyAdaptiveIcons,
+            enableThemedAdaptiveIcons = enableThemedAdaptiveIcons,
+            themePrimary = themePrimary,
+            themeContainer = themeContainer,
+            targetSize = targetSize,
+            context = context?.applicationContext ?: context
+        )
+    }
+}
+
+/**
+ * Quietly pre-warms uncached app icons into [IconBitmapCache] on [IconLoaderDispatcher].
+ */
+suspend fun prewarmAppIconBitmaps(
+    shortcuts: List<LauncherShortcut>,
+    enableAdaptiveIcons: Boolean,
+    enableLegacyAdaptiveIcons: Boolean,
+    enableThemedAdaptiveIcons: Boolean,
+    themePrimary: Color,
+    themeContainer: Color,
+    targetSize: Int = 144,
+    context: android.content.Context
+) {
+    val appContext = context.applicationContext ?: context
+    withContext(IconLoaderDispatcher) {
+        for (item in shortcuts) {
+            if (item !is LauncherShortcut.App) continue
+            val cached = getCachedAppIconBitmap(
+                shortcut = item,
+                enableAdaptiveIcons = enableAdaptiveIcons,
+                enableLegacyAdaptiveIcons = enableLegacyAdaptiveIcons,
+                enableThemedAdaptiveIcons = enableThemedAdaptiveIcons,
+                themePrimary = themePrimary,
+                themeContainer = themeContainer,
+                targetSize = targetSize
+            )
+            if (cached == null) {
+                getOrRenderAppIconBitmap(
+                    shortcut = item,
+                    enableAdaptiveIcons = enableAdaptiveIcons,
+                    enableLegacyAdaptiveIcons = enableLegacyAdaptiveIcons,
+                    enableThemedAdaptiveIcons = enableThemedAdaptiveIcons,
+                    themePrimary = themePrimary,
+                    themeContainer = themeContainer,
+                    targetSize = targetSize,
+                    context = appContext
+                )
+            }
+        }
+    }
 }
 
 /**
@@ -379,46 +435,70 @@ fun getOrRenderAppIconBitmap(
     // Normalise icon target size into two standard buckets (mini preview: 72, standard: 144)
     // Eliminates redundant cached bitmaps for slight density/padding variations of the same app
     val effectiveSize = if (targetSize <= 80) 72 else 144
-    val cacheKey = "${shortcut.packageName}_${shortcut.className}_${effectiveSize}_${enableAdaptiveIcons}_${enableLegacyAdaptiveIcons}_${enableThemedAdaptiveIcons}_${themePrimary.toArgb()}_${themeContainer.toArgb()}"
+    val cacheKey = buildAppIconCacheKey(
+        shortcut = shortcut,
+        enableAdaptiveIcons = enableAdaptiveIcons,
+        enableLegacyAdaptiveIcons = enableLegacyAdaptiveIcons,
+        enableThemedAdaptiveIcons = enableThemedAdaptiveIcons,
+        themePrimary = themePrimary,
+        themeContainer = themeContainer,
+        targetSize = targetSize
+    )
 
     IconBitmapCache.get(cacheKey)?.let { return it }
 
-    val rawDrawable = shortcut.icon
-    val adaptiveFromRaw = extractAdaptiveIcon(rawDrawable)
-    val candidateDrawable: Drawable? = if (adaptiveFromRaw != null) {
-        adaptiveFromRaw
-    } else if (context != null) {
-        try {
-            val pmDrawable = if (shortcut.packageName == context.packageName) {
-                androidx.core.content.res.ResourcesCompat.getDrawable(
-                    context.resources,
-                    com.example.R.mipmap.ic_launcher,
-                    context.theme
-                ) ?: context.packageManager.getApplicationIcon(shortcut.packageName)
-            } else {
-                val activityDrawable = if (shortcut.className.isNotBlank()) {
+    return try {
+        val rawDrawable = shortcut.icon?.let { d ->
+            d.constantState?.newDrawable(context?.resources) ?: d
+        }
+        val adaptiveFromRaw = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                AdaptiveIconApi26Helper.unwrapAdaptiveDrawable(rawDrawable)
+            } catch (_: Throwable) {
+                null
+            }
+        } else null
+
+        val candidateDrawable: Drawable? = if (adaptiveFromRaw != null) {
+            adaptiveFromRaw
+        } else if (context != null) {
+            try {
+                val pmDrawable = if (shortcut.packageName == context.packageName) {
+                    androidx.core.content.res.ResourcesCompat.getDrawable(
+                        context.resources,
+                        com.example.R.mipmap.ic_launcher,
+                        context.theme
+                    ) ?: context.packageManager.getApplicationIcon(shortcut.packageName)
+                } else {
+                    val activityDrawable = if (shortcut.className.isNotBlank()) {
+                        try {
+                            context.packageManager.getActivityIcon(
+                                android.content.ComponentName(shortcut.packageName, shortcut.className)
+                            )
+                        } catch (_: Throwable) {
+                            null
+                        }
+                    } else null
+                    activityDrawable ?: context.packageManager.getApplicationIcon(shortcut.packageName)
+                }
+                val unwrappedPm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     try {
-                        context.packageManager.getActivityIcon(
-                            android.content.ComponentName(shortcut.packageName, shortcut.className)
-                        )
+                        AdaptiveIconApi26Helper.unwrapAdaptiveDrawable(pmDrawable)
                     } catch (_: Throwable) {
                         null
                     }
                 } else null
-                activityDrawable ?: context.packageManager.getApplicationIcon(shortcut.packageName)
+                unwrappedPm ?: rawDrawable ?: pmDrawable
+            } catch (_: Throwable) {
+                rawDrawable
             }
-            extractAdaptiveIcon(pmDrawable) ?: rawDrawable ?: pmDrawable
-        } catch (_: Throwable) {
+        } else {
             rawDrawable
         }
-    } else {
-        rawDrawable
-    }
 
-    val drawable = candidateDrawable ?: return null
+        val drawable = candidateDrawable ?: return null
 
-    return try {
-        val bitmap = if (enableAdaptiveIcons && enableThemedAdaptiveIcons) {
+        val rendered = if (enableAdaptiveIcons && enableThemedAdaptiveIcons) {
             renderThemedAdaptiveIcon(
                 drawable = drawable,
                 size = effectiveSize,
@@ -436,10 +516,22 @@ fun getOrRenderAppIconBitmap(
         } else {
             drawable.toBitmap(width = effectiveSize, height = effectiveSize)
         }
-        if (bitmap != null) {
-            IconBitmapCache.put(cacheKey, bitmap)
+
+        val finalBitmap = if (isBitmapEmpty(rendered)) {
+            val fallback = try {
+                drawable.toBitmap(width = effectiveSize, height = effectiveSize)
+            } catch (_: Throwable) {
+                null
+            }
+            if (fallback != null && !isBitmapEmpty(fallback)) fallback else null
+        } else {
+            rendered
         }
-        bitmap
+
+        if (finalBitmap != null) {
+            IconBitmapCache.put(cacheKey, finalBitmap)
+        }
+        finalBitmap
     } catch (_: Throwable) {
         null
     }

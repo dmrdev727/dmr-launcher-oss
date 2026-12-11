@@ -442,15 +442,15 @@ fun SearchScreen(
             onHideApp = onHideApp,
             onUnhideApp = onUnhideApp,
             isHidden = isHidden,
-            onLaunchShortcut = { shortcutInfo ->
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
-                    onRecordSearchHistory(
-                        buildAppShortcutHistoryItem(
-                            shortcutInfo = shortcutInfo,
-                            appName = shortcut.label
-                        )
+            onLaunchShortcut = { dynamicShortcut ->
+                onRecordSearchHistory(
+                    SearchHistoryItem.AppShortcutItem(
+                        packageName = dynamicShortcut.packageName,
+                        shortcutId = dynamicShortcut.shortcutId,
+                        label = dynamicShortcut.shortLabel.ifBlank { dynamicShortcut.longLabel ?: dynamicShortcut.shortcutId },
+                        appName = shortcut.label
                     )
-                }
+                )
                 closeSearchAndClearQuery()
             },
             onEditWebsiteShortcut = { webShortcut ->
@@ -488,18 +488,4 @@ fun SearchScreen(
             }
         )
     }
-}
-
-@androidx.annotation.RequiresApi(Build.VERSION_CODES.N_MR1)
-private fun buildAppShortcutHistoryItem(
-    shortcutInfo: android.content.pm.ShortcutInfo,
-    appName: String
-): SearchHistoryItem.AppShortcutItem {
-    val shortcutLabel = (shortcutInfo.shortLabel ?: shortcutInfo.longLabel ?: shortcutInfo.id).toString()
-    return SearchHistoryItem.AppShortcutItem(
-        packageName = shortcutInfo.`package`,
-        shortcutId = shortcutInfo.id,
-        label = shortcutLabel,
-        appName = appName
-    )
 }

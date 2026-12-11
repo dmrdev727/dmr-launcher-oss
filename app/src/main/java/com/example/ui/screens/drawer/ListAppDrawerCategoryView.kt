@@ -183,6 +183,8 @@ fun ListAppDrawerCategoryView(
                 }
             } else {
             val distinctItems = remember(items) { items.distinctBy { it.id } }
+            val enableNotificationIndicators = settings.enableNotificationIndicators && settings.enableDrawerNotificationIndicators
+            val notificationIndicatorColor = parseHexColor(settings.notificationIndicatorColorHex, MaterialTheme.colorScheme.primary)
             CompositionLocalProvider(LocalOverscrollConfiguration provides null) {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(columns.coerceAtLeast(1)),
@@ -220,8 +222,6 @@ fun ListAppDrawerCategoryView(
                                 )
                                 .padding(vertical = 6.dp, horizontal = 4.dp)
                         ) {
-                            val enableNotificationIndicators = settings.enableNotificationIndicators && settings.enableDrawerNotificationIndicators
-                            val notificationIndicatorColor = parseHexColor(settings.notificationIndicatorColorHex, MaterialTheme.colorScheme.primary)
                             val hasNotification = enableNotificationIndicators && shortcut is LauncherShortcut.App && notificationPackages.contains(shortcut.packageName)
                             AppIconView(
                                 shortcut = shortcut,

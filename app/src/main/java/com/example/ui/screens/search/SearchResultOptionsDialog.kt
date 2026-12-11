@@ -3,11 +3,8 @@ package com.example.ui.screens.search
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.content.pm.LauncherApps
-import android.content.pm.ShortcutInfo
 import android.net.Uri
 import android.os.Build
-import android.os.Process
 import android.provider.Settings
 import android.view.WindowManager
 import androidx.core.view.WindowCompat
@@ -48,6 +45,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -75,6 +73,7 @@ import com.example.ui.components.AppIconView
 import com.example.ui.components.accessibleFocusBorder
 import com.example.ui.components.getAdaptiveIconShape
 import com.example.util.AppShortcutHelper
+import com.example.util.DynamicAppShortcut
 import com.example.util.NavigationKeyHelper
 
 /**
@@ -90,7 +89,7 @@ fun SearchResultOptionsDialog(
     onHideApp: (String) -> Unit,
     onUnhideApp: ((String) -> Unit)? = null,
     isHidden: Boolean = false,
-    onLaunchShortcut: ((ShortcutInfo) -> Unit)? = null,
+    onLaunchShortcut: ((DynamicAppShortcut) -> Unit)? = null,
     onEditWebsiteShortcut: ((LauncherShortcut.WebShortcut) -> Unit)? = null,
     onDeleteWebsiteShortcut: ((Long) -> Unit)? = null,
     onRenamePinnedShortcut: ((pinnedId: Long, newName: String) -> Unit)? = null,
@@ -104,26 +103,22 @@ fun SearchResultOptionsDialog(
     var showRenameDialog by remember { mutableStateOf(false) }
     var refreshShortcutsTrigger by remember { mutableStateOf(0) }
 
-    // Dynamic Shortcuts query on Android 7.1+ (strictly excluding pure pinned shortcuts and respect hidden list)
-    val dynamicShortcuts = remember(shortcut, settings.hiddenAppShortcutKeys, refreshShortcutsTrigger) {
-        if (shortcut is LauncherShortcut.App && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
-            try {
-                val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps
-                if (launcherApps?.hasShortcutHostPermission() == true) {
-                    val query = LauncherApps.ShortcutQuery().apply {
-                        setPackage(shortcut.packageName)
-                        setQueryFlags(
-                            LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or
-                                    LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST
-                        )
-                    }
-                    (launcherApps.getShortcuts(query, Process.myUserHandle()) ?: emptyList())
-                        .filter { !it.isPinned && !settings.hiddenAppShortcutKeys.contains("${it.`package`}_${it.id}") }
-                } else emptyList()
-            } catch (_: Throwable) {
-                emptyList()
-            }
-        } else emptyList()
+    // Dynamic Shortcuts query on Android 7.1+ via AppShortcutHelper (safe no-op on API 24)
+    val dynamicShortcuts by produceState<List<DynamicAppShortcut>>(
+        initialValue = emptyList(),
+        shortcut,
+        settings.hiddenAppShortcutKeys,
+        refreshShortcutsTrigger
+    ) {
+        value = if (shortcut is LauncherShortcut.App && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
+            AppShortcutHelper.getDynamicShortcutsForPackage(
+                context = context,
+                packageName = shortcut.packageName,
+                maxCount = 10
+            ).filter { !settings.hiddenAppShortcutKeys.contains(it.id) }
+        } else {
+            emptyList()
+        }
     }
     val hasHiddenShortcuts = remember(shortcut, settings.hiddenAppShortcutKeys) {
         if (shortcut is LauncherShortcut.App) {
@@ -279,7 +274,7 @@ fun SearchResultOptionsDialog(
                             }
                         }
                     }
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1 && dynamicShortcuts.isNotEmpty()) {
+                    if (dynamicShortcuts.isNotEmpty()) {
                         DynamicShortcutOptionsList(
                             dynamicShortcuts = dynamicShortcuts,
                             context = context,
@@ -502,27 +497,26 @@ private fun DialogOptionItem(
     )
 }
 
-@androidx.annotation.RequiresApi(Build.VERSION_CODES.N_MR1)
 @Composable
 private fun DynamicShortcutOptionsList(
-    dynamicShortcuts: List<ShortcutInfo>,
+    dynamicShortcuts: List<DynamicAppShortcut>,
     context: Context,
     optionShape: androidx.compose.ui.graphics.Shape,
     iconShape: androidx.compose.ui.graphics.Shape,
     onDismiss: () -> Unit,
-    onLaunchShortcut: ((ShortcutInfo) -> Unit)?,
+    onLaunchShortcut: ((DynamicAppShortcut) -> Unit)?,
     onHideAppShortcut: ((packageName: String, shortcutId: String) -> Unit)?
 ) {
     LazyColumn(modifier = Modifier.fillMaxWidth().height((dynamicShortcuts.size * 48).coerceAtMost(160).dp)) {
         itemsIndexed(dynamicShortcuts, key = { index, it -> "dyn_sc_${index}_${it.id}" }) { _, item ->
-            val shortcutIcon = getOrRenderDynamicShortcutIcon(context, item)
+            val shortcutIcon = item.iconBitmap
             DialogOptionItem(
                 shape = optionShape,
                 onClick = {
                     onDismiss()
                     onLaunchShortcut?.invoke(item)
                     try {
-                        AppShortcutHelper.launchShortcutInfo(context, item)
+                        AppShortcutHelper.launchDynamicShortcut(context, item)
                     } catch (e: Throwable) {
                         e.printStackTrace()
                     }
@@ -540,7 +534,7 @@ private fun DynamicShortcutOptionsList(
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
-                    text = item.shortLabel?.toString() ?: item.id,
+                    text = item.shortLabel.ifBlank { item.shortcutId },
                     style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -549,7 +543,7 @@ private fun DynamicShortcutOptionsList(
                 if (onHideAppShortcut != null) {
                     androidx.compose.material3.IconButton(
                         onClick = {
-                            onHideAppShortcut(item.`package`, item.id)
+                            onHideAppShortcut(item.packageName, item.shortcutId)
                         },
                         modifier = Modifier.size(32.dp)
                     ) {

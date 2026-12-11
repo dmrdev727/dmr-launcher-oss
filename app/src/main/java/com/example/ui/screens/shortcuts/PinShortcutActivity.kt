@@ -1,6 +1,7 @@
 package com.example.ui.screens.shortcuts
 
 import android.content.Context
+import android.content.Intent
 import android.content.pm.LauncherApps
 import android.content.pm.ShortcutInfo
 import android.graphics.Bitmap
@@ -11,6 +12,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,12 +20,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -63,6 +63,75 @@ import kotlinx.coroutines.withContext
  */
 class PinShortcutActivity : ComponentActivity() {
 
+    private data class PinRequestPayload(
+        val shortcutId: String,
+        val packageName: String,
+        val label: String,
+        val hostAppName: String,
+        val iconBitmap: Bitmap?,
+        val acceptRequest: () -> Unit
+    )
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private object Api26PinHelper {
+        fun extractPayload(activity: PinShortcutActivity, intent: Intent?): PinRequestPayload? {
+            if (intent == null) return null
+            val launcherApps = activity.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps
+                ?: return null
+            val pinItemRequest = launcherApps.getPinItemRequest(intent)
+            if (pinItemRequest == null || pinItemRequest.requestType != LauncherApps.PinItemRequest.REQUEST_TYPE_SHORTCUT) {
+                return null
+            }
+
+            val shortcutInfo: ShortcutInfo = pinItemRequest.shortcutInfo ?: return null
+            val shortcutId = shortcutInfo.id
+            val packageName = shortcutInfo.`package`
+            val label = (shortcutInfo.shortLabel ?: shortcutInfo.longLabel ?: shortcutId).toString()
+
+            val hostAppName = try {
+                val appInfo = activity.packageManager.getApplicationInfo(packageName, 0)
+                activity.packageManager.getApplicationLabel(appInfo).toString()
+            } catch (_: Throwable) {
+                packageName
+            }
+
+            val density = activity.resources.displayMetrics.densityDpi
+            val shortcutDrawable: Drawable? = try {
+                launcherApps.getShortcutBadgedIconDrawable(shortcutInfo, density)
+                    ?: launcherApps.getShortcutIconDrawable(shortcutInfo, density)
+            } catch (_: Throwable) {
+                null
+            }
+
+            val iconBitmap: Bitmap? = shortcutDrawable?.let { drawable ->
+                try {
+                    if (drawable is BitmapDrawable && drawable.bitmap != null) {
+                        drawable.bitmap
+                    } else {
+                        drawable.toBitmap(96, 96)
+                    }
+                } catch (_: Throwable) {
+                    null
+                }
+            }
+
+            return PinRequestPayload(
+                shortcutId = shortcutId,
+                packageName = packageName,
+                label = label,
+                hostAppName = hostAppName,
+                iconBitmap = iconBitmap,
+                acceptRequest = {
+                    try {
+                        pinItemRequest.accept()
+                    } catch (e: Throwable) {
+                        e.printStackTrace()
+                    }
+                }
+            )
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -71,101 +140,47 @@ class PinShortcutActivity : ComponentActivity() {
             return
         }
 
-        val launcherApps = getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps
-        val pinItemRequest = launcherApps?.getPinItemRequest(intent)
-
-        if (pinItemRequest == null || pinItemRequest.requestType != LauncherApps.PinItemRequest.REQUEST_TYPE_SHORTCUT) {
-            finish()
-            return
-        }
-
-        val shortcutInfo: ShortcutInfo? = pinItemRequest.shortcutInfo
-        if (shortcutInfo == null) {
-            finish()
-            return
-        }
-
-        // Extract metadata
-        val shortcutId = shortcutInfo.id
-        val packageName = shortcutInfo.`package`
-        val label = (shortcutInfo.shortLabel ?: shortcutInfo.longLabel ?: shortcutId).toString()
-
-        val hostAppName = try {
-            val appInfo = packageManager.getApplicationInfo(packageName, 0)
-            packageManager.getApplicationLabel(appInfo).toString()
-        } catch (_: Throwable) {
-            packageName
-        }
-
-        val density = resources.displayMetrics.densityDpi
-        val shortcutDrawable: Drawable? = try {
-            launcherApps.getShortcutBadgedIconDrawable(shortcutInfo, density)
-                ?: launcherApps.getShortcutIconDrawable(shortcutInfo, density)
+        val payload = try {
+            Api26PinHelper.extractPayload(this, intent)
         } catch (_: Throwable) {
             null
         }
 
-        val iconBitmap: Bitmap? = shortcutDrawable?.let { drawable ->
-            try {
-                if (drawable is BitmapDrawable && drawable.bitmap != null) {
-                    drawable.bitmap
-                } else {
-                    drawable.toBitmap(96, 96)
-                }
-            } catch (_: Throwable) {
-                null
-            }
+        if (payload == null) {
+            finish()
+            return
         }
 
         setContent {
             DMRLauncherTheme {
                 PinShortcutConfirmDialog(
-                    label = label,
-                    hostAppName = hostAppName,
-                    iconBitmap = iconBitmap,
+                    label = payload.label,
+                    hostAppName = payload.hostAppName,
+                    iconBitmap = payload.iconBitmap,
                     onDismiss = { finish() },
                     onConfirm = {
-                        acceptAndSaveShortcut(
-                            pinItemRequest = pinItemRequest,
-                            shortcutId = shortcutId,
-                            packageName = packageName,
-                            label = label,
-                            hostAppName = hostAppName,
-                            iconBitmap = iconBitmap
-                        )
+                        acceptAndSaveShortcut(payload)
                     }
                 )
             }
         }
     }
 
-    private fun acceptAndSaveShortcut(
-        pinItemRequest: LauncherApps.PinItemRequest,
-        shortcutId: String,
-        packageName: String,
-        label: String,
-        hostAppName: String,
-        iconBitmap: Bitmap?
-    ) {
+    private fun acceptAndSaveShortcut(payload: PinRequestPayload) {
         val coroutineScope = kotlinx.coroutines.CoroutineScope(Dispatchers.Main)
         coroutineScope.launch {
             try {
                 // 1. Accept the pinning request to notify the host application
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    try {
-                        pinItemRequest.accept()
-                    } catch (e: Throwable) {
-                        e.printStackTrace()
-                    }
-                }
+                payload.acceptRequest()
 
                 // 2. Persist icon to private storage
                 var savedIconPath: String? = null
+                val iconBitmap = payload.iconBitmap
                 if (iconBitmap != null) {
                     savedIconPath = PinnedShortcutHelper.saveShortcutIconToDisk(
                         context = applicationContext,
-                        packageName = packageName,
-                        shortcutId = shortcutId,
+                        packageName = payload.packageName,
+                        shortcutId = payload.shortcutId,
                         bitmap = iconBitmap
                     )
                 }
@@ -173,13 +188,13 @@ class PinShortcutActivity : ComponentActivity() {
                 // 3. Insert into Room Database
                 withContext(Dispatchers.IO) {
                     val db = DmrDatabase.getInstance(applicationContext)
-                    val existing = db.dmrDao().getPinnedShortcut(shortcutId, packageName)
+                    val existing = db.dmrDao().getPinnedShortcut(payload.shortcutId, payload.packageName)
                     val entity = PinnedShortcutEntity(
                         id = existing?.id ?: 0L,
-                        shortcutId = shortcutId,
-                        packageName = packageName,
-                        label = label,
-                        appName = hostAppName,
+                        shortcutId = payload.shortcutId,
+                        packageName = payload.packageName,
+                        label = payload.label,
+                        appName = payload.hostAppName,
                         iconPath = savedIconPath ?: existing?.iconPath,
                         categoryId = existing?.categoryId,
                         isHidden = existing?.isHidden ?: false
@@ -190,7 +205,7 @@ class PinShortcutActivity : ComponentActivity() {
                 try {
                     Toast.makeText(
                         this@PinShortcutActivity,
-                        getString(R.string.toast_shortcut_added_to_home, label),
+                        getString(R.string.toast_shortcut_added_to_home, payload.label),
                         Toast.LENGTH_SHORT
                     ).show()
                 } catch (_: Throwable) {}

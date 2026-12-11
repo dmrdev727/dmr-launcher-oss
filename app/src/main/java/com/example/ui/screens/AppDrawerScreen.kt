@@ -53,6 +53,8 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
@@ -64,6 +66,7 @@ import com.example.data.model.AppCategoryEntity
 import com.example.data.model.LauncherSettings
 import com.example.data.model.LauncherShortcut
 import com.example.ui.components.ContextMenuOverlay
+import com.example.ui.components.prewarmAppIconBitmaps
 import com.example.ui.screens.drawer.AppDrawerGridPage
 import com.example.ui.screens.drawer.AppDrawerHeaderBar
 import com.example.ui.screens.drawer.AppDrawerOverlays
@@ -78,6 +81,7 @@ import com.example.ui.screens.drawer.EditWebsiteShortcutDialog
 import com.example.ui.screens.drawer.ListAppDrawerCategoryView
 import com.example.ui.screens.drawer.RenameCategoryDialog
 import com.example.ui.theme.parseHexColor
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -172,21 +176,35 @@ fun AppDrawerScreen(
     val enableNotificationIndicators = settings.enableNotificationIndicators && settings.enableDrawerNotificationIndicators
     val notificationIndicatorColor = parseHexColor(settings.notificationIndicatorColorHex, MaterialTheme.colorScheme.primary)
 
-    // 1. Calculate all Horizontal Pages based on categories and layout style
+    // 1. Calculate all Horizontal/Vertical Pages based on categories and layout style
     val drawerPages = remember(visibleShortcuts, categories, effectiveRows, effectiveCols, isListLayout) {
         val pages = mutableListOf<DrawerPage>()
+        val groupedByCategory = HashMap<Long, MutableList<LauncherShortcut>>()
+        val uncategorisedItems = mutableListOf<LauncherShortcut>()
+        for (shortcut in visibleShortcuts) {
+            val cid = shortcut.categoryId
+            if (cid == null || cid == -1L) {
+                uncategorisedItems.add(shortcut)
+            } else {
+                groupedByCategory.getOrPut(cid) { mutableListOf() }.add(shortcut)
+            }
+        }
+        val labelComparator = Comparator<LauncherShortcut> { a, b ->
+            a.label.compareTo(b.label, ignoreCase = true)
+        }
+        val sortedUncategorised by lazy(LazyThreadSafetyMode.NONE) {
+            uncategorisedItems.sortedWith(labelComparator)
+        }
 
         if (isListLayout) {
             // In List layout, each category is a single continuous page sorted alphabetically
             categories.forEach { category ->
                 val isUncategorised = category.id == -1L || category.name == "Uncategorised"
-                val catItems = visibleShortcuts.filter { shortcut ->
-                    if (isUncategorised) {
-                        shortcut.categoryId == null || shortcut.categoryId == -1L
-                    } else {
-                        shortcut.categoryId == category.id
-                    }
-                }.sortedBy { it.label.lowercase() }
+                val catItems = if (isUncategorised) {
+                    sortedUncategorised
+                } else {
+                    groupedByCategory[category.id]?.sortedWith(labelComparator).orEmpty()
+                }
 
                 if (catItems.isNotEmpty() || isUncategorised) {
                     pages.add(
@@ -204,13 +222,11 @@ fun AppDrawerScreen(
 
             categories.forEach { category ->
                 val isUncategorised = category.id == -1L || category.name == "Uncategorised"
-                val catItems = visibleShortcuts.filter { shortcut ->
-                    if (isUncategorised) {
-                        shortcut.categoryId == null || shortcut.categoryId == -1L
-                    } else {
-                        shortcut.categoryId == category.id
-                    }
-                }.sortedBy { it.label.lowercase() }
+                val catItems = if (isUncategorised) {
+                    sortedUncategorised
+                } else {
+                    groupedByCategory[category.id]?.sortedWith(labelComparator).orEmpty()
+                }
 
                 if (isUncategorised) {
                     val chunks = if (catItems.isEmpty()) listOf(emptyList()) else catItems.chunked(pageSize)
@@ -247,6 +263,46 @@ fun AppDrawerScreen(
     }
 
     val pagerState = rememberPagerState(initialPage = 0) { drawerPages.size }
+
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val prewarmTargetPixelSize = remember(settings.iconScalePercent, density) {
+        val scaledDp = 44.dp * (settings.iconScalePercent / 100f).coerceIn(0.5f, 1.5f)
+        with(density) { scaledDp.roundToPx() }.coerceIn(64, 256)
+    }
+    val themePrimary = MaterialTheme.colorScheme.primary
+    val themeContainer = MaterialTheme.colorScheme.primaryContainer
+    LaunchedEffect(
+        pagerState.currentPage,
+        drawerPages,
+        isListLayout,
+        settings.enableAdaptiveIcons,
+        settings.enableLegacyAdaptiveIcons,
+        settings.enableThemedAdaptiveIcons,
+        themePrimary,
+        themeContainer,
+        prewarmTargetPixelSize
+    ) {
+        if (isListLayout || drawerPages.size <= 1) return@LaunchedEffect
+        delay(350L)
+        val adjacentIndices = listOf(pagerState.currentPage + 1, pagerState.currentPage - 1)
+            .filter { it in drawerPages.indices }
+        for (idx in adjacentIndices) {
+            val pageItems = drawerPages[idx].items
+            if (pageItems.isNotEmpty()) {
+                prewarmAppIconBitmaps(
+                    shortcuts = pageItems,
+                    enableAdaptiveIcons = settings.enableAdaptiveIcons,
+                    enableLegacyAdaptiveIcons = settings.enableLegacyAdaptiveIcons,
+                    enableThemedAdaptiveIcons = settings.enableThemedAdaptiveIcons,
+                    themePrimary = themePrimary,
+                    themeContainer = themeContainer,
+                    targetSize = prewarmTargetPixelSize,
+                    context = context
+                )
+            }
+        }
+    }
 
     // Distinct category titles for top tabs
     val categoryTabList = remember(drawerPages) {

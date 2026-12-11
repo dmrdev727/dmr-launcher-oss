@@ -1,10 +1,8 @@
 package com.example.ui.screens.search
 
 import android.content.Context
-import android.content.pm.ShortcutInfo
 import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
-import android.os.Build
 import android.util.LruCache
 import androidx.core.graphics.drawable.toBitmap
 
@@ -59,7 +57,7 @@ fun getOrRenderActivityIcon(
         }
         if (drawable == null) return null
 
-        val bitmap = if (com.example.ui.components.extractAdaptiveIcon(drawable) != null) {
+        val bitmap = if (com.example.ui.components.isAdaptiveIconDrawable(drawable)) {
             com.example.ui.components.renderAdaptiveIconBitmap(drawable, targetSize)
         } else {
             drawable.toBitmap(width = targetSize, height = targetSize)
@@ -80,39 +78,13 @@ fun getOrRenderActivityIcon(key: String, drawable: Drawable?, targetSize: Int = 
     SearchScreenBitmapCache.get(cacheKey)?.let { return it }
 
     return try {
-        val bitmap = if (com.example.ui.components.extractAdaptiveIcon(drawable) != null) {
+        val bitmap = if (com.example.ui.components.isAdaptiveIconDrawable(drawable)) {
             com.example.ui.components.renderAdaptiveIconBitmap(drawable, targetSize)
         } else {
             drawable.toBitmap(width = targetSize, height = targetSize)
         }
         SearchScreenBitmapCache.put(cacheKey, bitmap)
         bitmap
-    } catch (_: Throwable) {
-        null
-    }
-}
-
-/**
- * Safely extracts and caches the Bitmap icon from an Android 7.1+ ShortcutInfo.
- */
-fun getOrRenderDynamicShortcutIcon(context: Context, shortcut: ShortcutInfo, targetSize: Int = 120): Bitmap? {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return null
-    val cacheKey = "sc_${shortcut.`package`}_${shortcut.id}_$targetSize"
-    SearchScreenBitmapCache.get(cacheKey)?.let { return it }
-
-    return try {
-        val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? android.content.pm.LauncherApps
-        val density = context.resources.displayMetrics.densityDpi
-        val drawable = launcherApps?.getShortcutIconDrawable(shortcut, density)
-        if (drawable != null) {
-            val bitmap = if (com.example.ui.components.extractAdaptiveIcon(drawable) != null) {
-                com.example.ui.components.renderAdaptiveIconBitmap(drawable, targetSize)
-            } else {
-                drawable.toBitmap(width = targetSize, height = targetSize)
-            }
-            SearchScreenBitmapCache.put(cacheKey, bitmap)
-            bitmap
-        } else null
     } catch (_: Throwable) {
         null
     }
