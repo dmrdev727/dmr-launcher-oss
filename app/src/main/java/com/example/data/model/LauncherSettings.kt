@@ -129,6 +129,7 @@ data class LauncherSettings(
     val searchHistoryQuantity: Int = 3, // Number of items remembered in Search History (3 to 25)
 
     // Search Result Section Category Filters (remembered between Search screen uses)
+    val showSearchFilterBar: Boolean = true, // Show the category filter chips bar on the Search screen
     val searchFilterShowHistory: Boolean = true,
     val searchFilterShowApps: Boolean = true, // Applications & Website Shortcuts
     val searchFilterShowAppShortcuts: Boolean = true, // Dynamic & manifest app shortcuts (enabled by default)

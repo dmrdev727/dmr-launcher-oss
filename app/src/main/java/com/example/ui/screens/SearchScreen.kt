@@ -373,7 +373,7 @@ fun SearchScreen(
                 },
                 modifier = Modifier.fillMaxWidth()
             )
-            if (onUpdateSettings != null) {
+            if (onUpdateSettings != null && settings.showSearchFilterBar) {
                 SearchCategoryFilterBar(
                     settings = settings,
                     onToggleFilter = onUpdateSettings

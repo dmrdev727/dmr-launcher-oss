@@ -140,6 +140,7 @@ class LauncherBackupManagerTest {
                 searchEnterKeyAction = "Launch Web Search",
                 enableSearchHistory = false,
                 searchHistoryQuantity = 12,
+                showSearchFilterBar = false,
                 searchFilterShowHistory = false,
                 searchFilterShowApps = false,
                 searchFilterShowAppShortcuts = false,

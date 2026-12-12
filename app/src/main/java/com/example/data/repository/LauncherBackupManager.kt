@@ -132,6 +132,7 @@ class LauncherBackupManager(
                 put("searchEnterKeyAction", currentSettings.searchEnterKeyAction)
                 put("enableSearchHistory", currentSettings.enableSearchHistory)
                 put("searchHistoryQuantity", currentSettings.searchHistoryQuantity)
+                put("showSearchFilterBar", currentSettings.showSearchFilterBar)
                 put("searchFilterShowHistory", currentSettings.searchFilterShowHistory)
                 put("searchFilterShowApps", currentSettings.searchFilterShowApps)
                 put("searchFilterShowAppShortcuts", currentSettings.searchFilterShowAppShortcuts)
@@ -537,6 +538,7 @@ class LauncherBackupManager(
                 searchEnterKeyAction = setObj.optString("searchEnterKeyAction", old.searchEnterKeyAction),
                 enableSearchHistory = setObj.optBoolean("enableSearchHistory", old.enableSearchHistory),
                 searchHistoryQuantity = setObj.optInt("searchHistoryQuantity", old.searchHistoryQuantity),
+                showSearchFilterBar = setObj.optBoolean("showSearchFilterBar", old.showSearchFilterBar),
                 searchFilterShowHistory = setObj.optBoolean("searchFilterShowHistory", old.searchFilterShowHistory),
                 searchFilterShowApps = setObj.optBoolean("searchFilterShowApps", old.searchFilterShowApps),
                 searchFilterShowAppShortcuts = setObj.optBoolean("searchFilterShowAppShortcuts", old.searchFilterShowAppShortcuts),

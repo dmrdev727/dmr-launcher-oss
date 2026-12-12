@@ -170,6 +170,7 @@ class LauncherSettingsSerializer(
             } ?: "Both: Local Then Web",
             enableSearchHistory = prefs.getBoolean("enableSearchHistory", true),
             searchHistoryQuantity = prefs.getInt("searchHistoryQuantity", 3),
+            showSearchFilterBar = prefs.getBoolean("showSearchFilterBar", true),
             searchFilterShowHistory = prefs.getBoolean("searchFilterShowHistory", true),
             searchFilterShowApps = prefs.getBoolean("searchFilterShowApps", true),
             searchFilterShowAppShortcuts = prefs.getBoolean("searchFilterShowAppShortcuts", true),
@@ -291,6 +292,7 @@ class LauncherSettingsSerializer(
             putString("searchEnterKeyAction", updated.searchEnterKeyAction)
             putBoolean("enableSearchHistory", updated.enableSearchHistory)
             putInt("searchHistoryQuantity", updated.searchHistoryQuantity)
+            putBoolean("showSearchFilterBar", updated.showSearchFilterBar)
             putBoolean("searchFilterShowHistory", updated.searchFilterShowHistory)
             putBoolean("searchFilterShowApps", updated.searchFilterShowApps)
             putBoolean("searchFilterShowAppShortcuts", updated.searchFilterShowAppShortcuts)

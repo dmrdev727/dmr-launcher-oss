@@ -135,6 +135,10 @@
     <string name="search_enter_action_top_local">Launch Top Local Result</string>
     <string name="search_enter_action_web">Launch Web Search</string>
     <string name="search_enter_action_both">Both: Local Then Web</string>
+    <string name="search_hide_filters_title">Hide Search Screen Filters</string>
+    <string name="search_hide_filters_subtitle">Hide the category filter chips on the Search screen while keeping your selected result filters active</string>
+    <string name="search_result_filters_title">Search Result Filters</string>
+    <string name="search_result_filters_subtitle">Choose which types of results appear in Search</string>
 
     <!-- Folders -->
     <string name="folder_untitled">Folder</string>
@@ -947,9 +951,9 @@
     <!-- Comma-separated search keywords for App Drawer Layout Settings; preserve commas between terms. -->
     <string name="search_catalog_drawer_layout_keywords">drawer, columns, alphabetical, index, grid, search, bar, scroll, customise, customize</string>
     <string name="search_catalog_search_title">Search Bar Settings</string>
-    <string name="search_catalog_search_desc">Enable swipe-to-search, search history quantity, web search engines</string>
+    <string name="search_catalog_search_desc">Configure swipe-to-search, search history, enter key action, and search result filters</string>
     <!-- Comma-separated search keywords for Search Bar Settings; preserve commas between terms. Keep search engine brand names intact. -->
-    <string name="search_catalog_search_keywords">search, history, engine, google, duckduckgo, bing, ecosia, startpage, query, behaviour, behavior</string>
+    <string name="search_catalog_search_keywords">search, history, engine, google, duckduckgo, bing, ecosia, startpage, query, behaviour, behavior, filter, filters, hide, apps, shortcuts, settings, activities, web</string>
     <string name="search_catalog_display_behaviour_title">Display &amp; Behaviour Settings</string>
     <!-- OLED refers to display panel technology and should stay uppercase. -->
     <string name="search_catalog_display_behaviour_desc">Manage animations, transition curves, orientation lock, OLED burn-in protection</string>

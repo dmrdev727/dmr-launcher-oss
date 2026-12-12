@@ -181,9 +181,9 @@ val DMR_LAUNCHER_SETTINGS_CATALOG = listOf(
     ),
     LauncherSettingSearchItem(
         title = "Search Bar Settings",
-        description = "Enable swipe-to-search, search history quantity, web search engines",
+        description = "Configure swipe-to-search, search history, enter key action, and search result filters",
         destinationKey = "SEARCH",
-        keywords = listOf("search", "history", "engine", "google", "duckduckgo", "bing", "ecosia", "startpage", "query", "behavior", "behaviour"),
+        keywords = listOf("search", "history", "engine", "google", "duckduckgo", "bing", "ecosia", "startpage", "query", "behavior", "behaviour", "filter", "filters", "hide", "apps", "shortcuts", "settings", "activities", "web"),
         iconVector = Icons.Default.Search,
         titleResId = R.string.search_catalog_search_title,
         descriptionResId = R.string.search_catalog_search_desc,
