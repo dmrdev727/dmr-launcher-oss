@@ -13,9 +13,9 @@ import org.junit.Test
 class UiStyleSettingsTest {
 
     @Test
-    fun testLauncherSettings_defaultUiStyleIsRounded() {
+    fun testLauncherSettings_defaultUiStyleIsSquare() {
         val settings = LauncherSettings()
-        assertEquals(LauncherUiShapes.STYLE_ROUNDED, settings.uiStyle)
+        assertEquals(LauncherUiShapes.STYLE_SQUARE, settings.uiStyle)
     }
 
     @Test

@@ -69,7 +69,7 @@ data class LauncherSettings(
     // Visual Theme & Wallpaper Preferences
     val themeMode: String = "SYSTEM", // "SYSTEM" (Match System), "DARK" (Dark Theme), "LIGHT" (Light Theme)
     val homeStatusBarMode: String = "AUTO", // "AUTO" (Match Theme/Wallpaper), "LIGHT" (Light / White Icons), "DARK" (Dark / Black Icons)
-    val uiStyle: String = "Rounded", // "Rounded", "Slightly Rounded", "Square", "Hexagonal", "Petal" corner rounding style
+    val uiStyle: String = "Square", // "Rounded", "Slightly Rounded", "Square", "Hexagonal", "Petal" corner rounding style
     val wallpaperColorHex: String = "#000000", // Dark mode solid background colour
     val wallpaperColorLightHex: String = "#FFFFFF", // Light mode solid background colour
     val useSystemWallpaper: Boolean = true,   // Dark mode use systemwide Android wallpaper
@@ -119,7 +119,7 @@ data class LauncherSettings(
     // Adaptive Icon Customisation
     val enableAdaptiveIcons: Boolean = true,
     val enableLegacyAdaptiveIcons: Boolean = false,
-    val adaptiveIconShape: String = "System", // "System", "Squircle", "Circle", "Rounded Square", "Hexagon", "Flower", "Teardrop", "Square"
+    val adaptiveIconShape: String = "Square", // "System", "Squircle", "Circle", "Rounded Square", "Hexagon", "Flower", "Teardrop", "Square"
     val enableThemedAdaptiveIcons: Boolean = false, // Themed / Monochromatic Adaptive Icons
 
     // Gesture & Search Shortcuts

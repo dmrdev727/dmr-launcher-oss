@@ -42,9 +42,11 @@ class ShortcutCustomisationAndFilteringTest {
     @Test
     fun testLauncherSettingsDefaults() {
         val settings = LauncherSettings()
-        // 1. Icon Shape default must be "System"
-        assertEquals("System", settings.adaptiveIconShape)
-        // 2. Reshape Legacy Icons must default to false (disabled)
+        // 1. Icon Shape default must be "Square"
+        assertEquals("Square", settings.adaptiveIconShape)
+        // 2. UI Style default must be "Square"
+        assertEquals("Square", settings.uiStyle)
+        // 3. Reshape Legacy Icons must default to false (disabled)
         assertFalse(settings.enableLegacyAdaptiveIcons)
         // Hidden App Shortcuts must be empty by default
         assertTrue(settings.hiddenAppShortcutKeys.isEmpty())
@@ -59,7 +61,8 @@ class ShortcutCustomisationAndFilteringTest {
 
         val serializer = LauncherSettingsSerializer(context, prefs)
         val loaded = serializer.loadSettings()
-        assertEquals("System", loaded.adaptiveIconShape)
+        assertEquals("Square", loaded.adaptiveIconShape)
+        assertEquals("Square", loaded.uiStyle)
         assertFalse(loaded.enableLegacyAdaptiveIcons)
         assertTrue(loaded.hiddenAppShortcutKeys.isEmpty())
         assertFalse("Burn-in protection must default to disabled for new installations", loaded.isBurnInProtectionEnabled)
