@@ -43,9 +43,11 @@ class LauncherRepository(
     private val dao: DmrDao
 ) {
     private val prefs: SharedPreferences =
-        context.getSharedPreferences("dmr_launcher_prefs", Context.MODE_PRIVATE)
+        context.getSharedPreferences(LauncherSettingsSerializer.LAUNCHER_PREFS_NAME, Context.MODE_PRIVATE)
+    private val widgetHostPrefs: SharedPreferences =
+        context.getSharedPreferences(LauncherSettingsSerializer.WIDGET_HOST_PREFS_NAME, Context.MODE_PRIVATE)
 
-    private val serializer = LauncherSettingsSerializer(context, prefs)
+    private val serializer = LauncherSettingsSerializer(context, prefs, widgetHostPrefs)
     private val backupManager = LauncherBackupManager(dao)
     private val dockIconCache = DockIconCache(context)
 

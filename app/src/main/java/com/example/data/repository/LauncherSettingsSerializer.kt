@@ -14,8 +14,27 @@ import org.json.JSONObject
  */
 class LauncherSettingsSerializer(
     private val context: Context,
-    private val prefs: SharedPreferences
+    private val prefs: SharedPreferences,
+    private val widgetHostPrefs: SharedPreferences =
+        context.getSharedPreferences(WIDGET_HOST_PREFS_NAME, Context.MODE_PRIVATE)
 ) {
+
+    companion object {
+        const val LAUNCHER_PREFS_NAME = "dmr_launcher_prefs"
+        const val WIDGET_HOST_PREFS_NAME = "dmr_widget_host_prefs"
+        private const val KEY_APP_WIDGET_ID = "appWidgetId"
+        private const val KEY_APP_WIDGET_IDS_STR = "appWidgetIdsStr"
+    }
+
+    private fun parseWidgetIds(scalarId: Int, rawList: String?): List<Int> {
+        return rawList
+            ?.split(",")
+            ?.mapNotNull { it.trim().toIntOrNull() }
+            ?.filter { it != -1 }
+            ?.distinct()
+            ?.takeIf { it.isNotEmpty() || rawList.isNotEmpty() }
+            ?: if (scalarId != -1) listOf(scalarId) else emptyList()
+    }
 
     fun getDefaultSystemAccentColorHex(): String {
         try {
@@ -60,15 +79,27 @@ class LauncherSettingsSerializer(
 
         val defaultAccentHex = getDefaultSystemAccentColorHex()
 
-        val legacyAppWidgetId = prefs.getInt("appWidgetId", -1)
-        val storedWidgetIdsRaw = prefs.getString("appWidgetIdsStr", null)
-        val parsedWidgetIds = storedWidgetIdsRaw
-            ?.split(",")
-            ?.mapNotNull { it.trim().toIntOrNull() }
-            ?.filter { it != -1 }
-            ?.distinct()
-            ?.takeIf { it.isNotEmpty() || storedWidgetIdsRaw.isNotEmpty() }
-            ?: if (legacyAppWidgetId != -1) listOf(legacyAppWidgetId) else emptyList()
+        val hasLegacyWidgetKeys = prefs.contains(KEY_APP_WIDGET_ID) || prefs.contains(KEY_APP_WIDGET_IDS_STR)
+        val parsedWidgetIds = if (hasLegacyWidgetKeys) {
+            val legacyAppWidgetId = prefs.getInt(KEY_APP_WIDGET_ID, -1)
+            val storedWidgetIdsRaw = prefs.getString(KEY_APP_WIDGET_IDS_STR, null)
+            val migrated = parseWidgetIds(legacyAppWidgetId, storedWidgetIdsRaw)
+            widgetHostPrefs.edit().apply {
+                putInt(KEY_APP_WIDGET_ID, migrated.firstOrNull() ?: -1)
+                putString(KEY_APP_WIDGET_IDS_STR, migrated.joinToString(","))
+                apply()
+            }
+            prefs.edit().apply {
+                remove(KEY_APP_WIDGET_ID)
+                remove(KEY_APP_WIDGET_IDS_STR)
+                apply()
+            }
+            migrated
+        } else {
+            val hostAppWidgetId = widgetHostPrefs.getInt(KEY_APP_WIDGET_ID, -1)
+            val hostWidgetIdsRaw = widgetHostPrefs.getString(KEY_APP_WIDGET_IDS_STR, null)
+            parseWidgetIds(hostAppWidgetId, hostWidgetIdsRaw)
+        }
 
         return LauncherSettings(
             isSubscribedPro = prefs.getBoolean("isSubscribedPro", false),
@@ -201,12 +232,17 @@ class LauncherSettingsSerializer(
     }
 
     fun saveSettings(updated: LauncherSettings) {
+        val resolvedIds = updated.resolvedAppWidgetIds
+        widgetHostPrefs.edit().apply {
+            putInt(KEY_APP_WIDGET_ID, resolvedIds.firstOrNull() ?: -1)
+            putString(KEY_APP_WIDGET_IDS_STR, resolvedIds.joinToString(","))
+            apply()
+        }
         prefs.edit().apply {
+            remove(KEY_APP_WIDGET_ID)
+            remove(KEY_APP_WIDGET_IDS_STR)
             putBoolean("isSubscribedPro", updated.isSubscribedPro)
             putBoolean("hasCompletedTutorial", updated.hasCompletedTutorial)
-            val resolvedIds = updated.resolvedAppWidgetIds
-            putInt("appWidgetId", resolvedIds.firstOrNull() ?: -1)
-            putString("appWidgetIdsStr", resolvedIds.joinToString(","))
             putString("widgetLayoutMode", updated.widgetLayoutMode)
             putBoolean("disableLauncherSwipesOnWidgets", updated.disableLauncherSwipesOnWidgets)
             putBoolean("hideCarouselPageIndicator", updated.hideCarouselPageIndicator)
