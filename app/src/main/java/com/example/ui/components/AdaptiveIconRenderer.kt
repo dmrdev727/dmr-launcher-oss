@@ -29,10 +29,10 @@ import kotlinx.coroutines.withContext
  */
 object IconBitmapCache {
     private val maxMemoryKb = (Runtime.getRuntime().maxMemory() / 1024).toInt()
-    // In the foreground: allocate up to 1/8th of total available heap for icon bitmaps (min 16MB, max 64MB).
-    // Comfortably accommodates 200-400+ installed application icons in memory while DMR Launcher is active,
-    // eliminating lag and main-thread re-rendering when swiping between App Drawer pages, Search, and Settings.
-    private val cacheSizeKb = (maxMemoryKb / 8).coerceIn(16384, 65536)
+    // In the foreground: allocate up to 1/16th of total available heap for icon bitmaps (min 8MB, max 16MB).
+    // Holds ~100-200 144x144 ARGB_8888 icons (~81KB each) for smooth App Drawer scrolling
+    // without inflating P90 bitmap memory budgets.
+    private val cacheSizeKb = (maxMemoryKb / 16).coerceIn(8192, 16384)
 
     private val cache = object : LruCache<String, Bitmap>(cacheSizeKb) {
         override fun sizeOf(key: String, bitmap: Bitmap): Int {

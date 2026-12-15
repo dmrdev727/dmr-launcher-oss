@@ -482,38 +482,40 @@ class LauncherViewModel(
         SearchScreenBitmapCache.clear()
     }
 
+    private fun collectDockPackageNames(): Set<String> {
+        return resolvedDockSlots.value.flatMap { slot ->
+            when (slot) {
+                is DockSlotContent.SingleShortcut -> listOfNotNull((slot.shortcut as? LauncherShortcut.App)?.packageName)
+                is DockSlotContent.Folder -> slot.items.filterIsInstance<LauncherShortcut.App>().map { it.packageName }
+                else -> emptyList()
+            }
+        }.toSet()
+    }
+
     /**
      * Handles system memory trimming signals from the Android OS.
-     * When the system signals memory pressure (e.g. TRIM_MEMORY_BACKGROUND, TRIM_MEMORY_RUNNING_LOW,
-     * TRIM_MEMORY_RUNNING_CRITICAL, TRIM_MEMORY_COMPLETE), non-dock icon bitmaps are evicted from memory
-     * while retaining essential dock applications so home screen resumption remains instantaneous.
+     * - When UI is hidden (TRIM_MEMORY_UI_HIDDEN) or under moderate background trim, releases search
+     *   datasets, shortcut caches, and all non-dock app drawer bitmaps while retaining dock icons.
+     * - Under severe/critical memory pressure (TRIM_MEMORY_RUNNING_CRITICAL / TRIM_MEMORY_COMPLETE),
+     *   evicts all in-memory icon bitmaps to minimise anonymous RSS and bitmap footprint.
      */
     fun onTrimMemory(level: Int) {
-        if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND ||
-            level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
-            level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
+        if (level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
+            level >= ComponentCallbacks2.TRIM_MEMORY_COMPLETE
         ) {
-            // System is experiencing memory pressure:
-            // 1. Evict all transient search activities and dynamic shortcuts
             onExitSearch()
-            // 2. Evict secondary adaptive icon check cache
             AdaptiveIconCheckCache.clear()
-            // 3. Clear dynamic shortcuts cache
             com.example.util.AppShortcutHelper.clearCache()
             com.example.util.PinnedShortcutHelper.clearIconCache()
-            // 4. Release all drawer icon bitmaps from memory, preserving only dock shortcuts
-            val dockPkgs = resolvedDockSlots.value.flatMap { slot ->
-                when (slot) {
-                    is DockSlotContent.SingleShortcut -> listOfNotNull((slot.shortcut as? LauncherShortcut.App)?.packageName)
-                    is DockSlotContent.Folder -> slot.items.filterIsInstance<LauncherShortcut.App>().map { it.packageName }
-                    else -> emptyList()
-                }
-            }.toSet()
-            IconBitmapCache.evictExceptDock(dockPkgs)
-        } else if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
-            // Launcher UI is hidden, but system is not under memory pressure.
-            // Release search transient state only, keeping icon bitmaps warm in memory.
+            IconBitmapCache.clear()
+        } else if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN ||
+            level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW
+        ) {
             onExitSearch()
+            AdaptiveIconCheckCache.clear()
+            com.example.util.AppShortcutHelper.clearCache()
+            com.example.util.PinnedShortcutHelper.clearIconCache()
+            IconBitmapCache.evictExceptDock(collectDockPackageNames())
         }
     }
 

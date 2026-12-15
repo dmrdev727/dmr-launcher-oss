@@ -19,6 +19,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.zIndex
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.model.AppCategoryEntity
 import com.example.data.model.DockSlotContent
@@ -74,13 +77,31 @@ fun LauncherNavGraph(
         AppWidgetHost(activity.applicationContext, 2048)
     }
 
-    DisposableEffect(sharedAppWidgetHost) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(sharedAppWidgetHost, lifecycleOwner) {
         try {
             sharedAppWidgetHost.startListening()
         } catch (e: Exception) {
             e.printStackTrace()
         }
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> {
+                    try {
+                        sharedAppWidgetHost.startListening()
+                    } catch (_: Exception) {}
+                }
+                Lifecycle.Event.ON_STOP -> {
+                    try {
+                        sharedAppWidgetHost.stopListening()
+                    } catch (_: Exception) {}
+                }
+                else -> {}
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
             try {
                 sharedAppWidgetHost.stopListening()
             } catch (e: Exception) {

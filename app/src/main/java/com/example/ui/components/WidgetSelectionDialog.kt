@@ -121,11 +121,6 @@ fun WidgetSelectionDialog(
                 } catch (e: Exception) {
                     resources.getString(R.string.widget_default_label)
                 }
-                val appIcon = try {
-                    pm.getApplicationIcon(info.provider.packageName)
-                } catch (e: Exception) {
-                    null
-                }
                 val cols = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && info.targetCellWidth > 0) {
                     info.targetCellWidth.coerceIn(1, 6)
                 } else {
@@ -140,7 +135,7 @@ fun WidgetSelectionDialog(
                     appName = appLabel,
                     widgetName = widgetLabel,
                     providerInfo = info,
-                    appIconDrawable = appIcon,
+                    appIconDrawable = null,
                     cellCols = cols,
                     cellRows = rows,
                     isConfigurable = info.configure != null
@@ -372,11 +367,22 @@ fun WidgetListItemCard(
 ) {
     val context = LocalContext.current
 
-    // Dynamic bitmap preview extraction
+    // Dynamic bitmap preview extraction capped to card preview bounds (max 480x240 px)
     val previewBitmap = remember(item.providerInfo, context) {
-        val density = context.resources.displayMetrics.densityDpi
-        val d = item.providerInfo.loadPreviewImage(context, density) ?: item.providerInfo.loadIcon(context, density)
-        d?.toBitmap(maxOf(1, d.intrinsicWidth), maxOf(1, d.intrinsicHeight))?.asImageBitmap()
+        try {
+            val density = context.resources.displayMetrics.densityDpi
+            val d = item.providerInfo.loadPreviewImage(context, density) ?: item.providerInfo.loadIcon(context, density)
+            if (d != null) {
+                val rawW = maxOf(1, d.intrinsicWidth)
+                val rawH = maxOf(1, d.intrinsicHeight)
+                val scale = minOf(480f / rawW, 240f / rawH, 1f)
+                val targetW = (rawW * scale).toInt().coerceAtLeast(1)
+                val targetH = (rawH * scale).toInt().coerceAtLeast(1)
+                d.toBitmap(targetW, targetH).asImageBitmap()
+            } else null
+        } catch (_: Throwable) {
+            null
+        }
     }
 
     val itemShape = LauncherUiShapes.getItemShape(uiStyle)
@@ -403,9 +409,16 @@ fun WidgetListItemCard(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                // App Icon
-                val appBitmap = remember(item.appIconDrawable) {
-                    item.appIconDrawable?.toBitmap(72, 72)?.asImageBitmap()
+                // App Icon (loaded lazily only for visible rows)
+                val appBitmap = remember(item.appIconDrawable, item.providerInfo.provider.packageName, context) {
+                    try {
+                        val drawable = item.appIconDrawable ?: context.packageManager.getApplicationIcon(
+                            item.providerInfo.provider.packageName
+                        )
+                        drawable.toBitmap(72, 72).asImageBitmap()
+                    } catch (_: Throwable) {
+                        null
+                    }
                 }
 
                 if (appBitmap != null) {

@@ -24,8 +24,7 @@ import com.example.data.model.LauncherShortcut
 import com.example.ui.components.AdaptiveIconCheckCache
 import com.example.ui.components.createLauncherColorFilter
 import com.example.ui.components.getAdaptiveIconShape
-import com.example.ui.components.renderAdaptiveIconBitmap
-import com.example.ui.components.renderThemedAdaptiveIcon
+import com.example.ui.components.getOrRenderAppIconBitmap
 
 /**
  * Thumbnail icon renderer for individual items inside a 2x2 dock folder preview.
@@ -73,62 +72,27 @@ fun MiniIconView(
                     }
                     val themePrimary = MaterialTheme.colorScheme.primary
                     val themeContainer = MaterialTheme.colorScheme.secondaryContainer
-                    val bitmap = remember(shortcut.packageName, shortcut.className, shortcut.icon, enableAdaptiveIcons, enableLegacyAdaptiveIcons, enableThemedAdaptiveIcons, themePrimary, themeContainer, context) {
-                        val drawable = shortcut.icon ?: run {
-                            try {
-                                if (shortcut.className.isNotBlank()) {
-                                    context.packageManager.getActivityIcon(
-                                        android.content.ComponentName(shortcut.packageName, shortcut.className)
-                                    )
-                                } else {
-                                    context.packageManager.getApplicationIcon(shortcut.packageName)
-                                }
-                            } catch (_: Throwable) {
-                                try {
-                                    context.packageManager.getApplicationIcon(shortcut.packageName)
-                                } catch (_: Throwable) {
-                                    null
-                                }
-                            }
-                        } ?: return@remember null
-                        val targetSize = 72
-                        try {
-                            if (enableAdaptiveIcons) {
-                                if (enableThemedAdaptiveIcons) {
-                                    renderThemedAdaptiveIcon(
-                                        drawable = drawable,
-                                        size = targetSize,
-                                        primaryColor = themePrimary,
-                                        containerColor = themeContainer,
-                                        enableLegacyReshaping = enableLegacyAdaptiveIcons,
-                                        isMiniPreview = true
-                                    )
-                                } else {
-                                    renderAdaptiveIconBitmap(
-                                        drawable = drawable,
-                                        size = targetSize,
-                                        accentColor = themePrimary,
-                                        enableLegacyReshaping = enableLegacyAdaptiveIcons,
-                                        isMiniPreview = true
-                                    )
-                                }
-                            } else {
-                                val width = if (drawable.intrinsicWidth > 0) drawable.intrinsicWidth else targetSize
-                                val height = if (drawable.intrinsicHeight > 0) drawable.intrinsicHeight else targetSize
-                                val bmp = android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888)
-                                val canvas = android.graphics.Canvas(bmp)
-                                val oldBounds = drawable.copyBounds()
-                                try {
-                                    drawable.setBounds(0, 0, width, height)
-                                    drawable.draw(canvas)
-                                } finally {
-                                    drawable.bounds = oldBounds
-                                }
-                                bmp
-                            }
-                        } catch (_: Throwable) {
-                            null
-                        }
+                    val bitmap = remember(
+                        shortcut.packageName,
+                        shortcut.className,
+                        shortcut.icon,
+                        enableAdaptiveIcons,
+                        enableLegacyAdaptiveIcons,
+                        enableThemedAdaptiveIcons,
+                        themePrimary,
+                        themeContainer,
+                        context
+                    ) {
+                        getOrRenderAppIconBitmap(
+                            shortcut = shortcut,
+                            enableAdaptiveIcons = enableAdaptiveIcons,
+                            enableLegacyAdaptiveIcons = enableLegacyAdaptiveIcons,
+                            enableThemedAdaptiveIcons = enableThemedAdaptiveIcons,
+                            themePrimary = themePrimary,
+                            themeContainer = themeContainer,
+                            targetSize = 72,
+                            context = context.applicationContext ?: context
+                        )
                     }
                     if (bitmap != null) {
                         Image(

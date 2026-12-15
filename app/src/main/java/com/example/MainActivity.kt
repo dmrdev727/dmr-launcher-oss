@@ -3,6 +3,7 @@ package com.example
 import android.app.Activity
 import android.app.ActivityManager
 import android.content.BroadcastReceiver
+import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -90,6 +91,9 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         enforceRecentsExclusion()
         viewModel.onExitSearch()
+        if (!isChangingConfigurations) {
+            viewModel.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
+        }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

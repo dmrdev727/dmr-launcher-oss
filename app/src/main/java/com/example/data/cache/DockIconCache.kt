@@ -174,8 +174,11 @@ class DockIconCache(private val context: Context) {
                             AdaptiveIconApi26Helper.tryRenderDockCacheBitmap(iconDrawable, 192, density)
                         } else null
                         val bmp = adaptiveBmp ?: run {
-                            val width = iconDrawable.intrinsicWidth.takeIf { it > 0 } ?: 192
-                            val height = iconDrawable.intrinsicHeight.takeIf { it > 0 } ?: 192
+                            val rawW = iconDrawable.intrinsicWidth.takeIf { it > 0 } ?: 192
+                            val rawH = iconDrawable.intrinsicHeight.takeIf { it > 0 } ?: 192
+                            val maxDim = maxOf(rawW, rawH)
+                            val width = if (maxDim > 192) ((rawW * 192f) / maxDim).toInt().coerceAtLeast(1) else rawW
+                            val height = if (maxDim > 192) ((rawH * 192f) / maxDim).toInt().coerceAtLeast(1) else rawH
                             val b = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
                             b.density = density
                             val canvas = Canvas(b)
