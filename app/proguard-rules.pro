@@ -11,10 +11,10 @@
     static ** CREATOR;
 }
 
-# Preserve Room Database, Entities, and DAOs
--keep class * extends androidx.room.RoomDatabase
--keep @androidx.room.Entity class * { *; }
--keep @androidx.room.Dao class * { *; }
+# Preserve Room 3 Database, Entities, and DAOs
+-keep class * extends androidx.room3.RoomDatabase
+-keep @androidx.room3.Entity class * { *; }
+-keep @androidx.room3.Dao class * { *; }
 
 # Preserve Data Models and Search Items
 -keep class com.example.data.model.** { *; }

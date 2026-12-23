@@ -152,7 +152,7 @@ class BackupRulesAndWidgetIsolationTest {
         assertTrue((context.applicationInfo.flags and ApplicationInfo.FLAG_ALLOW_BACKUP) != 0)
 
         val expectedRules = listOf(
-            BackupRuleEntry("include", "sharedpref", "dmr_launcher_prefs.xml"),
+            BackupRuleEntry("include", "sharedpref", "."),
             BackupRuleEntry("include", "database", "."),
             BackupRuleEntry("include", "file", "pinned_shortcut_icons"),
             BackupRuleEntry("exclude", "sharedpref", "dmr_widget_host_prefs.xml")

@@ -1,7 +1,8 @@
 package com.example
 
 import android.content.Context
-import androidx.room.Room
+import androidx.room3.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.database.DmrDatabase
 import com.example.data.model.LauncherSettings
@@ -35,8 +36,8 @@ class LauncherFeatures238Test {
     @Before
     fun setup() {
         context = ApplicationProvider.getApplicationContext()
-        db = Room.inMemoryDatabaseBuilder(context, DmrDatabase::class.java)
-            .allowMainThreadQueries()
+        db = Room.inMemoryDatabaseBuilder<DmrDatabase>(context)
+            .setDriver(AndroidSQLiteDriver())
             .build()
         repository = LauncherRepository(context, db.dmrDao())
     }

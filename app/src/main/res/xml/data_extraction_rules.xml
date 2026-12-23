@@ -7,13 +7,13 @@
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <include domain="sharedpref" path="dmr_launcher_prefs.xml" />
+        <include domain="sharedpref" path="." />
         <include domain="database" path="." />
         <include domain="file" path="pinned_shortcut_icons" />
         <exclude domain="sharedpref" path="dmr_widget_host_prefs.xml" />
     </cloud-backup>
     <device-transfer>
-        <include domain="sharedpref" path="dmr_launcher_prefs.xml" />
+        <include domain="sharedpref" path="." />
         <include domain="database" path="." />
         <include domain="file" path="pinned_shortcut_icons" />
         <exclude domain="sharedpref" path="dmr_widget_host_prefs.xml" />

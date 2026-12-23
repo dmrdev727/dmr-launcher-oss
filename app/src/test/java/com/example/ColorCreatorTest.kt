@@ -21,7 +21,8 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.core.graphics.ColorUtils
-import androidx.room.Room
+import androidx.room3.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.database.DmrDatabase
 import com.example.data.model.LauncherSettings
@@ -132,8 +133,8 @@ class ColorCreatorTest {
         }
 
         // Legacy backup missing recentCustomColorsHex keeps empty fallback cleanly
-        val db = Room.inMemoryDatabaseBuilder(context, DmrDatabase::class.java)
-            .allowMainThreadQueries()
+        val db = Room.inMemoryDatabaseBuilder<DmrDatabase>(context)
+            .setDriver(AndroidSQLiteDriver())
             .build()
         try {
             val backupManager = LauncherBackupManager(db.dmrDao())

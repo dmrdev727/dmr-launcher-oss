@@ -1,11 +1,13 @@
 package com.example.data.database
 
 import android.content.Context
-import androidx.room.Database
-import androidx.room.Room
-import androidx.room.RoomDatabase
-import androidx.room.migration.Migration
-import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.room3.Database
+import androidx.room3.Room
+import androidx.room3.RoomDatabase
+import androidx.room3.migration.Migration
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.driver.AndroidSQLiteDriver
+import androidx.sqlite.execSQL
 import com.example.data.model.AppCategoryEntity
 import com.example.data.model.AppLaunchEventEntity
 import com.example.data.model.CategoryMappingEntity
@@ -16,7 +18,7 @@ import com.example.data.model.PinnedShortcutEntity
 import com.example.data.model.WebsiteShortcutEntity
 
 /**
- * Main Room Database for DMR Launcher.
+ * Main Room 3 Database for DMR Launcher.
  * Features strict, non-destructive SQL migrations ensuring user configuration,
  * custom categories, folders, website shortcuts, and dock layouts are preserved across updates.
  */
@@ -47,8 +49,8 @@ abstract class DmrDatabase : RoomDatabase() {
          * Adds the app_launch_events table for tracking repetitive launch visual deterrents.
          */
         val MIGRATION_1_2 = object : Migration(1, 2) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL(
+            override suspend fun migrate(connection: SQLiteConnection) {
+                connection.execSQL(
                     """
                     CREATE TABLE IF NOT EXISTS `app_launch_events` (
                         `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -66,8 +68,8 @@ abstract class DmrDatabase : RoomDatabase() {
          * Preserves existing dock_slots, folders, categories, and website shortcuts without table drops.
          */
         val MIGRATION_2_3 = object : Migration(2, 3) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL(
+            override suspend fun migrate(connection: SQLiteConnection) {
+                connection.execSQL(
                     """
                     CREATE TABLE IF NOT EXISTS `pinned_shortcuts` (
                         `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -91,19 +93,19 @@ abstract class DmrDatabase : RoomDatabase() {
          * Sequentially applies version 1 to 2 and version 2 to 3 changes.
          */
         val MIGRATION_1_3 = object : Migration(1, 3) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                MIGRATION_1_2.migrate(db)
-                MIGRATION_2_3.migrate(db)
+            override suspend fun migrate(connection: SQLiteConnection) {
+                MIGRATION_1_2.migrate(connection)
+                MIGRATION_2_3.migrate(connection)
             }
         }
 
         fun getInstance(context: Context): DmrDatabase {
             return INSTANCE ?: synchronized(this) {
-                val instance = Room.databaseBuilder(
-                    context.applicationContext,
-                    DmrDatabase::class.java,
-                    "dmr_launcher.db"
+                val instance = Room.databaseBuilder<DmrDatabase>(
+                    context = context.applicationContext,
+                    name = context.applicationContext.getDatabasePath("dmr_launcher.db").absolutePath
                 )
+                    .setDriver(AndroidSQLiteDriver())
                     .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_1_3)
                     .build()
                 INSTANCE = instance

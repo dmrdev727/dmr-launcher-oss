@@ -15,7 +15,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
-import androidx.room.Room
+import androidx.room3.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.database.DmrDatabase
 import com.example.data.model.DockSlotContent
@@ -402,8 +403,8 @@ class PlayTranslationComplianceTest {
             prefs.edit().clear().commit()
         }
 
-        val db = Room.inMemoryDatabaseBuilder(context, DmrDatabase::class.java)
-            .allowMainThreadQueries()
+        val db = Room.inMemoryDatabaseBuilder<DmrDatabase>(context)
+            .setDriver(AndroidSQLiteDriver())
             .build()
         try {
             val backupManager = LauncherBackupManager(db.dmrDao())

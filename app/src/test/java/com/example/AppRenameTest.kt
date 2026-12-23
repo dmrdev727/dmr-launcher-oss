@@ -18,7 +18,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
-import androidx.room.Room
+import androidx.room3.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.database.DmrDatabase
 import com.example.data.manager.DockManager
@@ -119,8 +120,8 @@ class AppRenameTest {
         val prefs = context.getSharedPreferences("test_custom_app_labels", Context.MODE_PRIVATE)
         prefs.edit().clear().commit()
 
-        val db = Room.inMemoryDatabaseBuilder(context, DmrDatabase::class.java)
-            .allowMainThreadQueries()
+        val db = Room.inMemoryDatabaseBuilder<DmrDatabase>(context)
+            .setDriver(AndroidSQLiteDriver())
             .build()
         try {
             val serializer = LauncherSettingsSerializer(context, prefs)
@@ -153,8 +154,8 @@ class AppRenameTest {
     @Test
     fun testDockAndFoldersReflectEditedAppNamesConsistently() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val db = Room.inMemoryDatabaseBuilder(context, DmrDatabase::class.java)
-            .allowMainThreadQueries()
+        val db = Room.inMemoryDatabaseBuilder<DmrDatabase>(context)
+            .setDriver(AndroidSQLiteDriver())
             .build()
         try {
             val repository = LauncherRepository(context, db.dmrDao())
@@ -423,8 +424,8 @@ class AppRenameTest {
     @Test
     fun testAllMainLauncherActivitiesInSinglePackageAppearAndDeduplicateExactDuplicates() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val db = Room.inMemoryDatabaseBuilder(context, DmrDatabase::class.java)
-            .allowMainThreadQueries()
+        val db = Room.inMemoryDatabaseBuilder<DmrDatabase>(context)
+            .setDriver(AndroidSQLiteDriver())
             .build()
         try {
             val shadowPm = shadowOf(context.packageManager)
@@ -485,8 +486,8 @@ class AppRenameTest {
     @Test
     fun testMultiLauncherActivitiesIndependentRenameDockFolderAndSearch() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val db = Room.inMemoryDatabaseBuilder(context, DmrDatabase::class.java)
-            .allowMainThreadQueries()
+        val db = Room.inMemoryDatabaseBuilder<DmrDatabase>(context)
+            .setDriver(AndroidSQLiteDriver())
             .build()
         try {
             val repository = LauncherRepository(context, db.dmrDao())

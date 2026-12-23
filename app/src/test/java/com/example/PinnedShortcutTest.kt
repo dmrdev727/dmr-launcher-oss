@@ -127,10 +127,9 @@ class PinnedShortcutTest {
     @Test
     fun testDockManagerResolvePinnedShortcut() {
         val context = RuntimeEnvironment.getApplication()
-        val db = androidx.room.Room.inMemoryDatabaseBuilder(
-            context,
-            com.example.data.database.DmrDatabase::class.java
-        ).allowMainThreadQueries().build()
+        val db = androidx.room3.Room.inMemoryDatabaseBuilder<com.example.data.database.DmrDatabase>(context)
+            .setDriver(androidx.sqlite.driver.AndroidSQLiteDriver())
+            .build()
         val repo = com.example.data.repository.LauncherRepository(context, db.dmrDao())
         val dockManager = com.example.data.manager.DockManager(repo)
 
@@ -174,10 +173,9 @@ class PinnedShortcutTest {
     @Test
     fun testPinnedShortcutBackupExportAndImport() = kotlinx.coroutines.runBlocking {
         val context = RuntimeEnvironment.getApplication()
-        val db = androidx.room.Room.inMemoryDatabaseBuilder(
-            context,
-            com.example.data.database.DmrDatabase::class.java
-        ).allowMainThreadQueries().build()
+        val db = androidx.room3.Room.inMemoryDatabaseBuilder<com.example.data.database.DmrDatabase>(context)
+            .setDriver(androidx.sqlite.driver.AndroidSQLiteDriver())
+            .build()
         val backupManager = com.example.data.repository.LauncherBackupManager(db.dmrDao())
 
         // Insert pinned shortcut
@@ -225,10 +223,9 @@ class PinnedShortcutTest {
     @Test
     fun testDeletePinnedShortcutsForPackage() = kotlinx.coroutines.runBlocking {
         val context = RuntimeEnvironment.getApplication()
-        val db = androidx.room.Room.inMemoryDatabaseBuilder(
-            context,
-            com.example.data.database.DmrDatabase::class.java
-        ).allowMainThreadQueries().build()
+        val db = androidx.room3.Room.inMemoryDatabaseBuilder<com.example.data.database.DmrDatabase>(context)
+            .setDriver(androidx.sqlite.driver.AndroidSQLiteDriver())
+            .build()
         val repo = com.example.data.repository.LauncherRepository(context, db.dmrDao())
 
         repo.insertPinnedShortcut(PinnedShortcutEntity(shortcutId = "sc1", packageName = "com.remove.pkg", label = "App 1"))
@@ -247,10 +244,9 @@ class PinnedShortcutTest {
     @Test
     fun testUpdatePinnedShortcutLabel() = kotlinx.coroutines.runBlocking {
         val context = RuntimeEnvironment.getApplication()
-        val db = androidx.room.Room.inMemoryDatabaseBuilder(
-            context,
-            com.example.data.database.DmrDatabase::class.java
-        ).allowMainThreadQueries().build()
+        val db = androidx.room3.Room.inMemoryDatabaseBuilder<com.example.data.database.DmrDatabase>(context)
+            .setDriver(androidx.sqlite.driver.AndroidSQLiteDriver())
+            .build()
         val repo = com.example.data.repository.LauncherRepository(context, db.dmrDao())
 
         val id = repo.insertPinnedShortcut(PinnedShortcutEntity(shortcutId = "pwa1", packageName = "com.test", label = "Old Title"))

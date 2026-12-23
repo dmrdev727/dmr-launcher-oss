@@ -49,7 +49,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.room.Room
+import androidx.room3.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.database.DmrDatabase
 import com.example.data.model.LauncherSettings
@@ -178,8 +179,8 @@ class HomeWidgetMultiLayoutTest {
             prefs.edit().clear().commit()
         }
 
-        val db = Room.inMemoryDatabaseBuilder(context, DmrDatabase::class.java)
-            .allowMainThreadQueries()
+        val db = Room.inMemoryDatabaseBuilder<DmrDatabase>(context)
+            .setDriver(AndroidSQLiteDriver())
             .build()
         try {
             val backupManager = LauncherBackupManager(db.dmrDao())

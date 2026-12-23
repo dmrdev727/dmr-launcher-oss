@@ -64,10 +64,9 @@ class UncategorisedRenameAndDeterrentTest {
     fun setup() {
         Dispatchers.setMain(testDispatcher)
         app = RuntimeEnvironment.getApplication()
-        database = androidx.room.Room.inMemoryDatabaseBuilder(
-            app,
-            DmrDatabase::class.java
-        ).allowMainThreadQueries().build()
+        database = androidx.room3.Room.inMemoryDatabaseBuilder<DmrDatabase>(app)
+            .setDriver(androidx.sqlite.driver.AndroidSQLiteDriver())
+            .build()
 
         repository = LauncherRepository(app, database.dmrDao())
         dockManager = DockManager(repository)

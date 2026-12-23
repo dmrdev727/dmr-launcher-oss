@@ -16,7 +16,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.room.Room
+import androidx.room3.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.example.data.cache.DockIconCache
 import com.example.data.database.DmrDatabase
 import com.example.data.manager.DockManager
@@ -309,8 +310,8 @@ class Android7DockCompatibilityTest {
     @Test
     fun testDockResolutionAndDynamicShortcutSafetyOnAndroid7() = runBlocking {
         val context = RuntimeEnvironment.getApplication()
-        val db = Room.inMemoryDatabaseBuilder(context, DmrDatabase::class.java)
-            .allowMainThreadQueries()
+        val db = Room.inMemoryDatabaseBuilder<DmrDatabase>(context)
+            .setDriver(AndroidSQLiteDriver())
             .build()
         try {
             val prefs = context.getSharedPreferences("dmr_launcher_prefs", Context.MODE_PRIVATE)

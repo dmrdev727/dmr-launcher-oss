@@ -1,7 +1,7 @@
 package com.example.data.model
 
-import androidx.room.Entity
-import androidx.room.PrimaryKey
+import androidx.room3.Entity
+import androidx.room3.PrimaryKey
 
 /**
  * Represents a user-defined category in DMR Launcher (e.g., "Games", "Work", "Social").

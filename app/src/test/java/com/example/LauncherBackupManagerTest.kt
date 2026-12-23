@@ -1,7 +1,8 @@
 package com.example
 
 import android.content.Context
-import androidx.room.Room
+import androidx.room3.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.database.DmrDatabase
 import com.example.data.model.AppCategoryEntity
@@ -38,8 +39,8 @@ class LauncherBackupManagerTest {
     @Test
     fun testFullV3RoundTripPreservesEveryLauncherSettingEntityAndHistory() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val db = Room.inMemoryDatabaseBuilder(context, DmrDatabase::class.java)
-            .allowMainThreadQueries()
+        val db = Room.inMemoryDatabaseBuilder<DmrDatabase>(context)
+            .setDriver(AndroidSQLiteDriver())
             .build()
         try {
             val dao = db.dmrDao()
@@ -295,8 +296,8 @@ class LauncherBackupManagerTest {
     @Test
     fun testBackwardCompatibilityWithLegacyV1RootLevelJson() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val db = Room.inMemoryDatabaseBuilder(context, DmrDatabase::class.java)
-            .allowMainThreadQueries()
+        val db = Room.inMemoryDatabaseBuilder<DmrDatabase>(context)
+            .setDriver(AndroidSQLiteDriver())
             .build()
         try {
             val backupManager = LauncherBackupManager(db.dmrDao())
@@ -397,8 +398,8 @@ class LauncherBackupManagerTest {
     @Test
     fun testBackwardCompatibilityWithV2PartialBackupAndExplicitEmptyWidgetId() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val db = Room.inMemoryDatabaseBuilder(context, DmrDatabase::class.java)
-            .allowMainThreadQueries()
+        val db = Room.inMemoryDatabaseBuilder<DmrDatabase>(context)
+            .setDriver(AndroidSQLiteDriver())
             .build()
         try {
             val dao = db.dmrDao()
@@ -460,8 +461,8 @@ class LauncherBackupManagerTest {
     @Test
     fun testMalformedBackupAbortsAtomicallyWithoutCorruptingExistingState() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val db = Room.inMemoryDatabaseBuilder(context, DmrDatabase::class.java)
-            .allowMainThreadQueries()
+        val db = Room.inMemoryDatabaseBuilder<DmrDatabase>(context)
+            .setDriver(AndroidSQLiteDriver())
             .build()
         try {
             val dao = db.dmrDao()

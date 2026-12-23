@@ -6,7 +6,7 @@
    See https://developer.android.com/guide/topics/data/autobackup
 -->
 <full-backup-content>
-    <include domain="sharedpref" path="dmr_launcher_prefs.xml" />
+    <include domain="sharedpref" path="." />
     <include domain="database" path="." />
     <include domain="file" path="pinned_shortcut_icons" />
     <exclude domain="sharedpref" path="dmr_widget_host_prefs.xml" />
