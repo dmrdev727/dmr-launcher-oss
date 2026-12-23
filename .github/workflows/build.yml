@@ -54,6 +54,15 @@ jobs:
       - name: Run unit tests and build debug APK
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon --no-configuration-cache
 
+      - name: Upload unit test report on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-debug-unit-test-report
+          path: app/build/reports/tests/testDebugUnitTest/
+          retention-days: 7
+          if-no-files-found: ignore
+
       - name: Upload debug APK artifact
         uses: actions/upload-artifact@v7
         with:
