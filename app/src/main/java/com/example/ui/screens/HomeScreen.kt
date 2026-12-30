@@ -127,7 +127,8 @@ fun HomeScreen(
     onResetAppShortcuts: ((packageName: String) -> Unit)? = null,
     showDockSetupPrompt: Boolean = false,
     onConfirmPopulateDock: () -> Unit = {},
-    onDismissDockSetup: () -> Unit = {}
+    onDismissDockSetup: () -> Unit = {},
+    onOverlayVisibilityChanged: (Boolean) -> Unit = {}
 ) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -328,9 +329,21 @@ fun HomeScreen(
         activeFolderForAdding != null ||
         showFolderCreationSlot != null ||
         showFolderRenameTarget != null ||
+        showPinnedShortcutRenameTarget != null ||
         rearrangeTargetFolder != null ||
         confirmRemovalSlotIndex != null ||
         showFullListPickerIndex != null
+
+    val currentOnOverlayVisibilityChanged by rememberUpdatedState(onOverlayVisibilityChanged)
+    val isAnyHomeOverlayVisible = hasAnyOverlayOpen || showDockSetupPrompt || activeFolder != null
+    LaunchedEffect(isAnyHomeOverlayVisible) {
+        currentOnOverlayVisibilityChanged(isAnyHomeOverlayVisible)
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            currentOnOverlayVisibilityChanged(false)
+        }
+    }
 
     // Intercept Back press to close open overlay menus or Dock Folder
     BackHandler(enabled = hasAnyOverlayOpen || activeFolder != null) {

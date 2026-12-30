@@ -291,7 +291,7 @@
     <string name="orientation_auto">Auto</string>
     <string name="orientation_portrait">Portrait</string>
     <string name="orientation_landscape">Landscape</string>
-    <string name="display_orientation_subtitle">Set display orientation preference for the launcher</string>
+    <string name="display_orientation_subtitle">Set display orientation preference (Auto rotates only on the home screen)</string>
     <string name="display_deterrent_saturation_title">Visual Deterrent Saturation</string>
     <string name="display_animations_header">Animations &amp; Transitions</string>
     <string name="display_enable_animations_title">Enable Animations</string>

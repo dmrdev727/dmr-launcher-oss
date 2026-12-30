@@ -37,6 +37,29 @@ import com.example.ui.screens.SettingsSubScreen
 import com.example.ui.theme.DMRLauncherTheme
 import com.example.ui.viewmodel.LauncherViewModel
 import com.example.ui.viewmodel.LauncherViewModelFactory
+import java.util.Locale
+
+internal fun resolveRequestedOrientation(
+    orientationLock: String,
+    currentScreen: LauncherScreen,
+    hasActiveFolder: Boolean,
+    hasHomeOverlayOpen: Boolean,
+    isTutorialVisible: Boolean
+): Int = when (orientationLock.uppercase(Locale.ROOT)) {
+    "PORTRAIT" -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    "LANDSCAPE" -> ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+    else -> {
+        val isCleanHomeScreen = currentScreen == LauncherScreen.HOME &&
+            !hasActiveFolder &&
+            !hasHomeOverlayOpen &&
+            !isTutorialVisible
+        if (isCleanHomeScreen) {
+            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_LOCKED
+        }
+    }
+}
 
 /**
  * DMR Launcher Main Activity:
@@ -154,24 +177,33 @@ class MainActivity : ComponentActivity() {
             val notificationPackages by viewModel.notificationPackages.collectAsStateWithLifecycle()
             val dismissOverlaysTrigger by viewModel.dismissOverlaysTrigger.collectAsStateWithLifecycle()
 
-            // Update orientation mode dynamically based on Launcher settings
-            LaunchedEffect(settings.orientationLock) {
-                requestedOrientation = when (settings.orientationLock) {
-                    "PORTRAIT" -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-                    "LANDSCAPE" -> ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-                    else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-                }
-            }
-
             var currentScreen by remember { mutableStateOf(LauncherScreen.HOME) }
             var settingsInitialSubScreen by remember { mutableStateOf(SettingsSubScreen.HUB) }
             var isLaunchingApp by remember { mutableStateOf(false) }
             var showTutorialOverride by remember { mutableStateOf(false) }
+            var isHomeOverlayOpen by remember { mutableStateOf(false) }
+            val isTutorialVisible = !settings.hasCompletedTutorial || showTutorialOverride
+
+            // Allow Auto rotation only on a clean Home screen; temporarily lock current orientation otherwise
+            val desiredOrientation = resolveRequestedOrientation(
+                orientationLock = settings.orientationLock,
+                currentScreen = currentScreen,
+                hasActiveFolder = activeFolder != null,
+                hasHomeOverlayOpen = isHomeOverlayOpen,
+                isTutorialVisible = isTutorialVisible
+            )
+            LaunchedEffect(desiredOrientation) {
+                if (requestedOrientation != desiredOrientation) {
+                    requestedOrientation = desiredOrientation
+                }
+            }
 
             LaunchedEffect(currentScreen) {
                 if (currentScreen == LauncherScreen.HOME) {
                     isLaunchingApp = false
                     viewModel.refreshNotifications()
+                } else {
+                    isHomeOverlayOpen = false
                 }
             }
 
@@ -359,10 +391,11 @@ class MainActivity : ComponentActivity() {
                         onNavigate = { nextScreen -> currentScreen = nextScreen },
                         onNavigateToSettingsSubScreen = { subScreen -> settingsInitialSubScreen = subScreen },
                         onAppLaunching = { launching -> isLaunchingApp = launching },
-                        onShowTutorial = { showTutorialOverride = true }
+                        onShowTutorial = { showTutorialOverride = true },
+                        onHomeOverlayVisibilityChanged = { isOpen -> isHomeOverlayOpen = isOpen }
                     )
 
-                    if (!settings.hasCompletedTutorial || showTutorialOverride) {
+                    if (isTutorialVisible) {
                         TutorialSplashScreen(
                             onDismiss = {
                                 val wasFirstRun = !settings.hasCompletedTutorial

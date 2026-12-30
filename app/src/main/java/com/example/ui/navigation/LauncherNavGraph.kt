@@ -71,6 +71,7 @@ fun LauncherNavGraph(
     onNavigateToSettingsSubScreen: (SettingsSubScreen) -> Unit,
     onAppLaunching: (Boolean) -> Unit,
     onShowTutorial: () -> Unit,
+    onHomeOverlayVisibilityChanged: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val sharedAppWidgetHost = remember(activity) {
@@ -259,7 +260,8 @@ fun LauncherNavGraph(
                     },
                     showDockSetupPrompt = showDockSetupPrompt,
                     onConfirmPopulateDock = { viewModel.confirmPopulateDock() },
-                    onDismissDockSetup = { viewModel.dismissDockSetup() }
+                    onDismissDockSetup = { viewModel.dismissDockSetup() },
+                    onOverlayVisibilityChanged = onHomeOverlayVisibilityChanged
                 )
             }
 
