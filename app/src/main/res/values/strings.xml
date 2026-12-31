@@ -919,7 +919,7 @@
     <!-- Comma-separated search keywords for Pinned Shortcuts Manager; preserve commas between terms. Keep "pwa". -->
     <string name="search_catalog_pinned_shortcuts_keywords">pinned, shortcuts, pwa, progressive, web, home, links, add to home</string>
     <string name="search_catalog_hidden_apps_title">Hidden Applications</string>
-    <string name="search_catalog_hidden_apps_desc">Manage hidden applications and web shortcuts protected with PIN</string>
+    <string name="search_catalog_hidden_apps_desc">Manage hidden applications and web shortcuts</string>
     <!-- Comma-separated search keywords for Hidden Applications; preserve commas between terms. -->
     <string name="search_catalog_hidden_apps_keywords">hidden, hide, private, lock, pin, protect, secret, apps</string>
     <string name="search_catalog_notification_indicators_title">Notification Indicators Settings</string>
@@ -1093,4 +1093,27 @@
     <string name="folder_layout_chip_add">Add to Folder</string>
     <string name="folder_layout_chip_reorder">Re-order Folder</string>
     <string name="folder_layout_chip_close">Close Button</string>
+
+    <!-- Backup Warning & Pinned Shortcut Restore Strings -->
+    <string name="toast_shortcut_relinked">Relinked shortcut: %1$s</string>
+    <string name="toast_pinned_shortcut_unavailable">\"%1$s\" is no longer registered by Android. Please re-add it from %2$s.</string>
+    <string name="backup_warning_title">Back Up Warning</string>
+    <string name="backup_warning_subtitle">Not included in backup:</string>
+    <string name="backup_warning_excluded_pwa_title">Pinned shortcuts &amp; PWAs</string>
+    <plurals name="backup_warning_excluded_pwa_count">
+        <item quantity="one">%1$d shortcut may need to be re-added after reinstalling.</item>
+        <item quantity="other">%1$d shortcuts may need to be re-added after reinstalling.</item>
+    </plurals>
+    <string name="backup_warning_excluded_widgets_title">Home screen widgets</string>
+    <plurals name="backup_warning_excluded_widgets_count">
+        <item quantity="one">%1$d widget must be re-added after reinstalling.</item>
+        <item quantity="other">%1$d widgets must be re-added after reinstalling.</item>
+    </plurals>
+    <string name="backup_warning_excluded_notification_access_title">Notification access</string>
+    <string name="backup_warning_excluded_notification_access_body">Must be re-enabled after reinstalling.</string>
+    <string name="backup_warning_continue">Continue Backup</string>
+    <string name="restore_missing_shortcuts_title">Some Shortcuts Need Re-adding</string>
+    <string name="restore_missing_shortcuts_body">Your backup was restored, but Android no longer holds the launch data for these shortcuts. Re-add them from the original app or browser using the same name to relink them into their saved folder, dock slot, and category:</string>
+    <string name="restore_missing_shortcuts_manage">Manage Shortcuts</string>
+    <string name="action_ok">OK</string>
 </resources>

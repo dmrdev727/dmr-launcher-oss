@@ -12,10 +12,22 @@ import com.example.data.model.SearchHistoryItem
 import com.example.data.model.WebsiteShortcutEntity
 import com.example.data.model.searchHistoryListFromJson
 import com.example.data.model.searchHistoryListToJson
+import com.example.util.PinnedShortcutHelper
+import com.example.util.PinnedShortcutReconcileResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+
+/**
+ * Summary returned after importing a backup JSON file.
+ */
+data class BackupRestoreResult(
+    val totalPinnedShortcuts: Int = 0,
+    val availablePinnedShortcuts: Int = 0,
+    val missingPinnedShortcuts: Int = 0,
+    val missingShortcutLabels: List<String> = emptyList()
+)
 
 /**
  * Handles exporting and importing full launcher configuration and user data backups in JSON format.
@@ -229,6 +241,9 @@ class LauncherBackupManager(
                     put("label", ps.label)
                     put("appName", ps.appName)
                     if (ps.iconPath != null) put("iconPath", ps.iconPath)
+                    PinnedShortcutHelper.encodeIconFileToBase64(ps.iconPath)?.let { base64 ->
+                        put("iconBase64", base64)
+                    }
                     if (ps.categoryId != null) put("categoryId", ps.categoryId)
                     if (ps.folderId != null) put("folderId", ps.folderId)
                     put("isHidden", ps.isHidden)
@@ -277,8 +292,10 @@ class LauncherBackupManager(
     suspend fun importFullBackupJson(
         jsonString: String,
         updateSettings: suspend ((LauncherSettings) -> LauncherSettings) -> Unit,
-        saveSearchHistory: suspend (List<SearchHistoryItem>) -> Unit
-    ) = withContext(Dispatchers.IO) {
+        saveSearchHistory: suspend (List<SearchHistoryItem>) -> Unit,
+        restorePinnedIcon: (suspend (packageName: String, shortcutId: String, iconBase64: String) -> String?)? = null,
+        reconcilePinnedShortcuts: (suspend (List<PinnedShortcutEntity>) -> PinnedShortcutReconcileResult)? = null
+    ): BackupRestoreResult = withContext(Dispatchers.IO) {
         val root = JSONObject(jsonString)
 
         // Restore Settings (supports both nested "settings" object and root-level legacy json)
@@ -353,13 +370,25 @@ class LauncherBackupManager(
                 (0 until arr.length()).map { i ->
                     val obj = arr.getJSONObject(i)
                     val pkg = obj.getString("packageName")
+                    val scId = obj.getString("shortcutId")
+                    val originalIconPath = if (obj.has("iconPath") && !obj.isNull("iconPath")) {
+                        obj.getString("iconPath")
+                    } else null
+                    val iconBase64 = if (obj.has("iconBase64") && !obj.isNull("iconBase64")) {
+                        obj.optString("iconBase64", "").takeIf { it.isNotBlank() }
+                    } else null
+                    val restoredIconPath = if (iconBase64 != null && restorePinnedIcon != null) {
+                        restorePinnedIcon(pkg, scId, iconBase64) ?: originalIconPath
+                    } else {
+                        originalIconPath
+                    }
                     PinnedShortcutEntity(
                         id = obj.optLong("id", 0L),
-                        shortcutId = obj.getString("shortcutId"),
+                        shortcutId = scId,
                         packageName = pkg,
                         label = obj.getString("label"),
                         appName = obj.optString("appName", pkg),
-                        iconPath = if (obj.has("iconPath") && !obj.isNull("iconPath")) obj.getString("iconPath") else null,
+                        iconPath = restoredIconPath,
                         categoryId = if (obj.has("categoryId") && !obj.isNull("categoryId")) obj.getLong("categoryId") else null,
                         folderId = if (obj.has("folderId") && !obj.isNull("folderId")) obj.getLong("folderId") else null,
                         isHidden = obj.optBoolean("isHidden", false),
@@ -600,6 +629,20 @@ class LauncherBackupManager(
         // Restore Search History
         if (parsedSearchHistory != null) {
             saveSearchHistory(parsedSearchHistory)
+        }
+
+        // Attempt to re-pin restored shortcuts that Android still knows about and report any missing ones
+        if (parsedPinnedShortcuts != null && parsedPinnedShortcuts.isNotEmpty() && reconcilePinnedShortcuts != null) {
+            val reconcile = reconcilePinnedShortcuts(parsedPinnedShortcuts)
+            val missingEntries = parsedPinnedShortcuts.filter { (it.packageName to it.shortcutId) in reconcile.missingKeys }
+            BackupRestoreResult(
+                totalPinnedShortcuts = parsedPinnedShortcuts.size,
+                availablePinnedShortcuts = reconcile.availableKeys.size,
+                missingPinnedShortcuts = missingEntries.size,
+                missingShortcutLabels = missingEntries.map { it.label }.distinct()
+            )
+        } else {
+            BackupRestoreResult(totalPinnedShortcuts = parsedPinnedShortcuts?.size ?: 0)
         }
     }
 

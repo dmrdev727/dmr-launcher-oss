@@ -17,8 +17,8 @@ android {
     applicationId = "io.github.dmrdev727.dmrlauncher.oss"
     minSdk = 24
     targetSdk = 37
-    versionCode = 261
-    versionName = "261.0"
+    versionCode = 262
+    versionName = "262.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

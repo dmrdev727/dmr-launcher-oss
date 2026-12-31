@@ -76,5 +76,6 @@ data class DeviceSettingSearchItem(
     val description: String,
     val actionIntent: String,
     @StringRes val titleResId: Int? = null,
-    @StringRes val descriptionResId: Int? = null
+    @StringRes val descriptionResId: Int? = null,
+    val keywords: List<String> = emptyList()
 )

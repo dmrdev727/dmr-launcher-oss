@@ -267,7 +267,9 @@ fun filterSearchResults(
             val titleLower = item.title.lowercase()
             val descLower = item.description.lowercase()
             queryTokens.all { token ->
-                titleLower.contains(token) || descLower.contains(token)
+                titleLower.contains(token) ||
+                    descLower.contains(token) ||
+                    item.keywords.any { it.lowercase().contains(token) }
             }
         }
     } else {

@@ -475,6 +475,7 @@ fun LauncherNavGraph(
                     settings = settings,
                     initialSubScreen = settingsInitialSubScreen,
                     appWidgetHost = sharedAppWidgetHost,
+                    pinnedShortcutCount = pinnedShortcuts.size,
                     onUpdateSettings = { transform ->
                         viewModel.updateSettings(transform)
                     },
@@ -483,6 +484,9 @@ fun LauncherNavGraph(
                     },
                     onImportBackup = { json, callback ->
                         viewModel.importBackupJson(json, callback)
+                    },
+                    onImportBackupWithResult = { json, callback ->
+                        viewModel.importBackupJsonWithResult(json, callback)
                     },
                     onBackClick = { onNavigate(LauncherScreen.HOME) },
                     onOpenCategoryManager = { onNavigate(LauncherScreen.CATEGORIES) },

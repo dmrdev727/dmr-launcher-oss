@@ -312,8 +312,8 @@ fun HomeScreenContextMenu(
                                     title = stringResource(R.string.context_menu_create_folder_dock),
                                     modifier = Modifier.testTag("dock_menu_create_folder"),
                                     onClick = {
-                                        onDismiss()
                                         onCreateFolderAtSlotRequest(slotIdx)
+                                        onDismiss()
                                     }
                                 )
                                 HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))

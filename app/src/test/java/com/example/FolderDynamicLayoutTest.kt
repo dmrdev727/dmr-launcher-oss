@@ -382,6 +382,81 @@ class FolderDynamicLayoutTest {
     }
 
     @Test
+    fun testCreatingDockFolderOnPopulatedSlotIncludesExistingApp() {
+        val existingApp = LauncherShortcut.App(
+            id = "com.example.existing/.MainActivity",
+            label = "Existing App",
+            packageName = "com.example.existing",
+            className = ".MainActivity"
+        )
+        var capturedSlotIndex: Int? = null
+        var capturedInitialShortcut: LauncherShortcut? = null
+        var createdFolder: DockSlotContent.Folder? = null
+
+        composeTestRule.setContent {
+            var dockSlots by remember {
+                mutableStateOf<List<DockSlotContent>>(
+                    listOf(DockSlotContent.SingleShortcut(existingApp)) + List(4) { DockSlotContent.Empty }
+                )
+            }
+            MaterialTheme {
+                HomeScreen(
+                    settings = LauncherSettings(
+                        dockSlotCount = 5,
+                        dockRowCount = 1,
+                        enableAnimations = false
+                    ),
+                    burnInOffset = Offset.Zero,
+                    dockSlots = dockSlots,
+                    installedApps = listOf(existingApp),
+                    allShortcuts = listOf(existingApp),
+                    categories = emptyList(),
+                    activeFolder = null,
+                    onSwipeUp = {},
+                    onSwipeDown = {},
+                    onShortcutClick = {},
+                    onOpenFolder = {},
+                    onCloseFolder = {},
+                    onRemoveFolderItem = { _, _ -> },
+                    onRemoveDockSlot = {},
+                    onAddToDockSlot = { _, _ -> },
+                    onOpenSettings = {},
+                    onOpenWallpaper = {},
+                    onOpenSearch = {},
+                    onCreateFolderInDock = { slotIndex, folderName, initialShortcut ->
+                        capturedSlotIndex = slotIndex
+                        capturedInitialShortcut = initialShortcut
+                        val items = if (initialShortcut != null) listOf(initialShortcut) else emptyList()
+                        val folder = DockSlotContent.Folder(
+                            folderId = 101L,
+                            name = folderName,
+                            items = items
+                        )
+                        createdFolder = folder
+                        dockSlots = dockSlots.toMutableList().apply {
+                            this[slotIndex] = folder
+                        }
+                    }
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("app_icon_${existingApp.id}").performTouchInput { longClick() }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("dock_menu_create_folder").performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Create Folder").performClick()
+        composeTestRule.waitForIdle()
+
+        assertEquals(0, capturedSlotIndex)
+        assertEquals(existingApp, capturedInitialShortcut)
+        assertEquals(listOf(existingApp), createdFolder?.items)
+    }
+
+    @Test
     fun testFolderLocationModesCalculateBottomAnchoredLeftCentreRightOffsets() {
         val leftOffset = calculateClampedFolderOffset(
             containerWidthPx = 1000,

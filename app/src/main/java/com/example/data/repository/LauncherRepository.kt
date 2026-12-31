@@ -677,8 +677,27 @@ class LauncherRepository(
         item2Target: String
     ) = withContext(Dispatchers.IO) {
         val folderId = dao.insertFolder(FolderEntity(name = folderName))
-        dao.insertFolderItem(FolderItemEntity(folderId = folderId, itemType = item1Type, targetId = item1Target, displayOrder = 0))
-        dao.insertFolderItem(FolderItemEntity(folderId = folderId, itemType = item2Type, targetId = item2Target, displayOrder = 1))
+        var displayOrder = 0
+        if (item1Type.isNotBlank() && item1Target.isNotBlank()) {
+            dao.insertFolderItem(
+                FolderItemEntity(
+                    folderId = folderId,
+                    itemType = item1Type,
+                    targetId = item1Target,
+                    displayOrder = displayOrder++
+                )
+            )
+        }
+        if (item2Type.isNotBlank() && item2Target.isNotBlank()) {
+            dao.insertFolderItem(
+                FolderItemEntity(
+                    folderId = folderId,
+                    itemType = item2Type,
+                    targetId = item2Target,
+                    displayOrder = displayOrder
+                )
+            )
+        }
 
         // Assign newly created folder to dock slot
         dao.insertDockSlot(DockSlotEntity(slotIndex = dockSlotIndex, itemType = "FOLDER", targetId = folderId.toString()))
@@ -765,10 +784,24 @@ class LauncherRepository(
     suspend fun exportFullBackupJson(): String =
         backupManager.exportFullBackupJson(_settingsFlow.value, getSearchHistory())
 
-    suspend fun importFullBackupJson(jsonString: String) =
+    suspend fun importFullBackupJson(jsonString: String): BackupRestoreResult =
         backupManager.importFullBackupJson(
             jsonString = jsonString,
             updateSettings = ::updateSettings,
-            saveSearchHistory = ::saveSearchHistory
+            saveSearchHistory = ::saveSearchHistory,
+            restorePinnedIcon = { packageName, shortcutId, iconBase64 ->
+                com.example.util.PinnedShortcutHelper.saveShortcutIconFromBase64(
+                    context = context,
+                    packageName = packageName,
+                    shortcutId = shortcutId,
+                    iconBase64 = iconBase64
+                )
+            },
+            reconcilePinnedShortcuts = { shortcuts ->
+                com.example.util.PinnedShortcutHelper.reconcileAndRepinShortcuts(
+                    context = context,
+                    shortcuts = shortcuts
+                )
+            }
         )
 }

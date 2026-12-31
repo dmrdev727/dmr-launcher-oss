@@ -185,27 +185,45 @@ class PinShortcutActivity : ComponentActivity() {
                     )
                 }
 
-                // 3. Insert into Room Database
-                withContext(Dispatchers.IO) {
+                // 3. Insert or relink in Room Database
+                val wasRelinked = withContext(Dispatchers.IO) {
                     val db = DmrDatabase.getInstance(applicationContext)
-                    val existing = db.dmrDao().getPinnedShortcut(payload.shortcutId, payload.packageName)
+                    val dao = db.dmrDao()
+                    val exactExisting = dao.getPinnedShortcut(payload.shortcutId, payload.packageName)
+                    val relinkCandidate = if (exactExisting == null) {
+                        PinnedShortcutHelper.findUnavailableRelinkCandidate(
+                            context = applicationContext,
+                            existingShortcuts = dao.getAllPinnedShortcutsList(),
+                            packageName = payload.packageName,
+                            label = payload.label
+                        )
+                    } else null
+                    val target = exactExisting ?: relinkCandidate
                     val entity = PinnedShortcutEntity(
-                        id = existing?.id ?: 0L,
+                        id = target?.id ?: 0L,
                         shortcutId = payload.shortcutId,
                         packageName = payload.packageName,
-                        label = payload.label,
+                        label = target?.label ?: payload.label,
                         appName = payload.hostAppName,
-                        iconPath = savedIconPath ?: existing?.iconPath,
-                        categoryId = existing?.categoryId,
-                        isHidden = existing?.isHidden ?: false
+                        iconPath = savedIconPath ?: target?.iconPath,
+                        categoryId = target?.categoryId,
+                        folderId = target?.folderId,
+                        isHidden = target?.isHidden ?: false,
+                        createdTimestamp = target?.createdTimestamp ?: System.currentTimeMillis()
                     )
-                    db.dmrDao().insertPinnedShortcut(entity)
+                    dao.insertPinnedShortcut(entity)
+                    relinkCandidate != null
                 }
 
                 try {
+                    val toastRes = if (wasRelinked) {
+                        R.string.toast_shortcut_relinked
+                    } else {
+                        R.string.toast_shortcut_added_to_home
+                    }
                     Toast.makeText(
                         this@PinShortcutActivity,
-                        getString(R.string.toast_shortcut_added_to_home, payload.label),
+                        getString(toastRes, payload.label),
                         Toast.LENGTH_SHORT
                     ).show()
                 } catch (_: Throwable) {}

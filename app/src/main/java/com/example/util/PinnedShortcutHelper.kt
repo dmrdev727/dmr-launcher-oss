@@ -7,13 +7,25 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.Process
+import android.util.Base64
 import android.util.Log
 import android.util.LruCache
+import android.widget.Toast
+import androidx.annotation.RequiresApi
 import com.example.R
+import com.example.data.model.PinnedShortcutEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+
+/**
+ * Summary of reconciling restored pinned shortcuts against Android's [LauncherApps] shortcut service.
+ */
+data class PinnedShortcutReconcileResult(
+    val availableKeys: Set<Pair<String, String>> = emptySet(),
+    val missingKeys: Set<Pair<String, String>> = emptySet()
+)
 
 /**
  * Utility helper for managing, persisting, and launching Pinned Shortcuts
@@ -27,6 +39,7 @@ object PinnedShortcutHelper {
     private const val ICONS_DIR = "pinned_shortcut_icons"
 
     private const val MAX_ICON_SIZE_PX = 192
+    private const val MAX_BACKUP_ICON_BYTES = 512 * 1024
 
     // Byte-bounded in-memory LRU cache (max 4 MB) to prevent disk reads on recomposition without unbounded bitmap growth
     private val iconCache = object : LruCache<String, Bitmap>(4096) {
@@ -166,9 +179,195 @@ object PinnedShortcutHelper {
     }
 
     /**
-     * Launches an accepted pinned shortcut using Android LauncherApps system service.
+     * Reads a persisted shortcut icon file and encodes it as a compact Base64 string for JSON backups.
+     * Returns null if the file does not exist, is unreadable, or exceeds [MAX_BACKUP_ICON_BYTES].
      */
-    fun launchPinnedShortcut(context: Context, shortcutId: String, packageName: String): Boolean {
+    fun encodeIconFileToBase64(iconPath: String?): String? {
+        if (iconPath.isNullOrBlank()) return null
+        return try {
+            val file = File(iconPath)
+            if (!file.exists() || !file.canRead()) return null
+            if (file.length() <= 0L || file.length() > MAX_BACKUP_ICON_BYTES) return null
+            val bytes = file.readBytes()
+            Base64.encodeToString(bytes, Base64.NO_WRAP)
+        } catch (e: Throwable) {
+            Log.w(TAG, "Failed to encode pinned shortcut icon from $iconPath", e)
+            null
+        }
+    }
+
+    /**
+     * Decodes a Base64-encoded icon from a backup JSON, validates it as a bitmap, and persists it
+     * to this install's private files directory.
+     */
+    suspend fun saveShortcutIconFromBase64(
+        context: Context,
+        packageName: String,
+        shortcutId: String,
+        iconBase64: String
+    ): String? = withContext(Dispatchers.IO) {
+        if (iconBase64.isBlank()) return@withContext null
+        try {
+            val bytes = Base64.decode(iconBase64, Base64.DEFAULT)
+            if (bytes.isEmpty() || bytes.size > MAX_BACKUP_ICON_BYTES) return@withContext null
+            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@withContext null
+            saveShortcutIconToDisk(
+                context = context,
+                packageName = packageName,
+                shortcutId = shortcutId,
+                bitmap = bitmap
+            )
+        } catch (e: Throwable) {
+            Log.w(TAG, "Failed to restore pinned shortcut icon for $packageName / $shortcutId", e)
+            null
+        }
+    }
+
+    /**
+     * Reconciles restored pinned shortcuts against Android's [LauncherApps] shortcut service.
+     * Re-pins any restored shortcut IDs that Android still recognises (grouped per package so
+     * existing pinned shortcuts for the same package are never accidentally unpinned).
+     *
+     * When DMR Launcher lacks shortcut host permission (e.g. not currently set as default launcher)
+     * or on API < 26, fails open with no missing keys so users are not shown false warnings.
+     */
+    fun reconcileAndRepinShortcuts(
+        context: Context,
+        shortcuts: List<PinnedShortcutEntity>
+    ): PinnedShortcutReconcileResult {
+        if (shortcuts.isEmpty() || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            return PinnedShortcutReconcileResult()
+        }
+        val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps
+            ?: return PinnedShortcutReconcileResult()
+        if (!launcherApps.hasShortcutHostPermission()) {
+            return PinnedShortcutReconcileResult()
+        }
+
+        val userHandle = Process.myUserHandle()
+        val available = mutableSetOf<Pair<String, String>>()
+        val missing = mutableSetOf<Pair<String, String>>()
+
+        shortcuts.groupBy { it.packageName }.forEach { (packageName, pkgShortcuts) ->
+            val knownIds = queryKnownShortcutIdsForPackage(launcherApps, packageName)
+            if (knownIds == null) {
+                // Unable to query package (transient/system error) — do not mark as missing
+                return@forEach
+            }
+            val currentlyPinnedIds = queryCurrentlyPinnedIdsForPackage(launcherApps, packageName)
+            val restorableIds = pkgShortcuts.map { it.shortcutId }.filter { it in knownIds }
+            val needsRepin = restorableIds.any { it !in currentlyPinnedIds }
+
+            if (needsRepin) {
+                val mergedPins = (currentlyPinnedIds + restorableIds).toList()
+                try {
+                    launcherApps.pinShortcuts(packageName, mergedPins, userHandle)
+                } catch (e: Throwable) {
+                    Log.w(TAG, "pinShortcuts failed during restore for $packageName", e)
+                }
+            }
+
+            pkgShortcuts.forEach { ps ->
+                val key = ps.packageName to ps.shortcutId
+                if (ps.shortcutId in knownIds) {
+                    available.add(key)
+                } else {
+                    missing.add(key)
+                }
+            }
+        }
+
+        return PinnedShortcutReconcileResult(
+            availableKeys = available,
+            missingKeys = missing
+        )
+    }
+
+    /**
+     * Finds a single unambiguous missing/unavailable restored shortcut with the same package name
+     * and label so a newly re-pinned PWA or shortcut can relink in place without losing its folder,
+     * dock slot, category, or hidden state.
+     */
+    fun findUnavailableRelinkCandidate(
+        context: Context,
+        existingShortcuts: List<PinnedShortcutEntity>,
+        packageName: String,
+        label: String
+    ): PinnedShortcutEntity? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null
+        val normalizedLabel = label.trim()
+        if (normalizedLabel.isEmpty()) return null
+
+        val matchingByPkgAndLabel = existingShortcuts.filter {
+            it.packageName == packageName &&
+                it.label.trim().equals(normalizedLabel, ignoreCase = true)
+        }
+        if (matchingByPkgAndLabel.isEmpty()) return null
+
+        val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps
+            ?: return null
+        if (!launcherApps.hasShortcutHostPermission()) return null
+
+        val knownIds = queryKnownShortcutIdsForPackage(launcherApps, packageName) ?: return null
+        val unavailableMatches = matchingByPkgAndLabel.filter { it.shortcutId !in knownIds }
+        return unavailableMatches.singleOrNull()
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun queryKnownShortcutIdsForPackage(
+        launcherApps: LauncherApps,
+        packageName: String
+    ): Set<String>? = try {
+        var flags = LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED or
+            LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or
+            LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            flags = flags or LauncherApps.ShortcutQuery.FLAG_MATCH_CACHED
+        }
+        val query = LauncherApps.ShortcutQuery().apply {
+            setPackage(packageName)
+            setQueryFlags(flags)
+        }
+        launcherApps.getShortcuts(query, Process.myUserHandle())
+            ?.map { it.id }
+            ?.toSet()
+            ?: emptySet()
+    } catch (e: Throwable) {
+        Log.w(TAG, "Failed to query shortcuts for $packageName", e)
+        null
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun queryCurrentlyPinnedIdsForPackage(
+        launcherApps: LauncherApps,
+        packageName: String
+    ): Set<String> = try {
+        val query = LauncherApps.ShortcutQuery().apply {
+            setPackage(packageName)
+            setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED)
+        }
+        launcherApps.getShortcuts(query, Process.myUserHandle())
+            ?.map { it.id }
+            ?.toSet()
+            ?: emptySet()
+    } catch (_: Throwable) {
+        emptySet()
+    }
+
+    /**
+     * Launches an accepted pinned shortcut using Android LauncherApps system service.
+     * If launching initially fails because the shortcut is unpinned after a restore,
+     * attempts to re-pin it once (preserving existing pins for the same package) and retries.
+     * When the shortcut is no longer registered with Android, shows an explanatory toast
+     * instead of silently opening the parent browser/application.
+     */
+    fun launchPinnedShortcut(
+        context: Context,
+        shortcutId: String,
+        packageName: String,
+        label: String? = null,
+        appName: String? = null
+    ): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps
             if (launcherApps != null && launcherApps.hasShortcutHostPermission()) {
@@ -182,22 +381,60 @@ object PinnedShortcutHelper {
                     null
                 }
 
+                val userHandle = Process.myUserHandle()
                 try {
                     launcherApps.startShortcut(
                         packageName,
                         shortcutId,
                         null,
                         options,
-                        Process.myUserHandle()
+                        userHandle
                     )
                     return true
                 } catch (e: Throwable) {
                     Log.e(TAG, "LauncherApps.startShortcut failed for $packageName / $shortcutId", e)
                 }
+
+                // Attempt one re-pin + retry if Android still knows about this shortcut ID
+                val knownIds = queryKnownShortcutIdsForPackage(launcherApps, packageName)
+                if (knownIds != null && shortcutId in knownIds) {
+                    try {
+                        val currentlyPinned = queryCurrentlyPinnedIdsForPackage(launcherApps, packageName)
+                        if (shortcutId !in currentlyPinned) {
+                            launcherApps.pinShortcuts(
+                                packageName,
+                                (currentlyPinned + shortcutId).toList(),
+                                userHandle
+                            )
+                        }
+                        launcherApps.startShortcut(
+                            packageName,
+                            shortcutId,
+                            null,
+                            options,
+                            userHandle
+                        )
+                        return true
+                    } catch (e: Throwable) {
+                        Log.e(TAG, "Retry after re-pin failed for $packageName / $shortcutId", e)
+                    }
+                }
+
+                // Shortcut is missing from Android's shortcut service: inform the user clearly
+                val displayLabel = label?.takeIf { it.isNotBlank() } ?: shortcutId
+                val displayApp = appName?.takeIf { it.isNotBlank() } ?: packageName.substringAfterLast('.')
+                try {
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.toast_pinned_shortcut_unavailable, displayLabel, displayApp),
+                        Toast.LENGTH_LONG
+                    ).show()
+                } catch (_: Throwable) {}
+                return false
             }
         }
 
-        // Fallback: Launch the parent application
+        // Fallback when API < 26 or DMR Launcher does not currently hold shortcut host permission
         return AppLaunchHelper.launchApp(context, packageName)
     }
 }

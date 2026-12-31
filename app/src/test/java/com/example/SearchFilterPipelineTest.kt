@@ -225,6 +225,30 @@ class SearchFilterPipelineTest {
     }
 
     @Test
+    fun testDeviceSettingsKeywordMatchingForWifi() {
+        val wifiSetting = DeviceSettingSearchItem(
+            title = "Wi-Fi & Networks",
+            description = "Configure wireless connections",
+            actionIntent = "android.settings.WIFI_SETTINGS",
+            keywords = listOf("wifi", "wi-fi")
+        )
+        listOf("wifi", "wi-fi", "WiFi", "WI-FI").forEach { query ->
+            val results = filterSearchResults(
+                searchQuery = query,
+                allShortcuts = emptyList(),
+                allAppShortcuts = emptyList(),
+                deviceSettings = listOf(wifiSetting),
+                allAppActivities = emptyList(),
+                searchHistory = emptyList(),
+                enableSearchHistory = true,
+                settings = allEnabledSettings
+            )
+            assertEquals("Expected Wi-Fi & Networks to match '$query'", 1, results.matchedDeviceSettings.size)
+            assertEquals("Wi-Fi & Networks", results.matchedDeviceSettings.first().title)
+        }
+    }
+
+    @Test
     fun testDefaultFilterHidesActivitiesAndDeviceSettingsWhileShowingAppShortcuts() {
         val defaultSettings = com.example.data.model.LauncherSettings()
         assertFalse(defaultSettings.searchFilterShowAppActivities)

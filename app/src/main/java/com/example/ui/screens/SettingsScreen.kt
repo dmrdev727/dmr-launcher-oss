@@ -116,9 +116,11 @@ fun SettingsScreen(
     settings: LauncherSettings,
     initialSubScreen: SettingsSubScreen = SettingsSubScreen.HUB,
     appWidgetHost: AppWidgetHost? = null,
+    pinnedShortcutCount: Int = 0,
     onUpdateSettings: ((LauncherSettings) -> LauncherSettings) -> Unit,
     onExportBackup: ((String) -> Unit) -> Unit = {},
     onImportBackup: (String, (Boolean) -> Unit) -> Unit = { _, _ -> },
+    onImportBackupWithResult: ((String, (com.example.data.repository.BackupRestoreResult?) -> Unit) -> Unit)? = null,
     onBackClick: () -> Unit,
     onOpenCategoryManager: () -> Unit,
     onOpenWebsiteShortcutManager: () -> Unit,
@@ -132,6 +134,9 @@ fun SettingsScreen(
     var draftSettings by remember(settings) { mutableStateOf(settings) }
     val hasChanges = draftSettings != settings
     var showExitConfirmationDialog by remember { mutableStateOf(false) }
+    var showBackupWarningDialog by remember { mutableStateOf(false) }
+    var showNotificationAccessWarningInDialog by remember { mutableStateOf(false) }
+    var missingRestoredShortcutLabels by remember { mutableStateOf<List<String>?>(null) }
 
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -185,15 +190,39 @@ fun SettingsScreen(
             try {
                 val content = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
                 if (!content.isNullOrBlank()) {
-                    onImportBackup(content) { success ->
-                        try {
-                            val msgRes = if (success) {
-                                R.string.toast_backup_restored_success
+                    if (onImportBackupWithResult != null) {
+                        onImportBackupWithResult(content) { result ->
+                            if (result == null) {
+                                try {
+                                    Toast.makeText(
+                                        context,
+                                        resources.getString(R.string.toast_backup_restore_failed_file),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                } catch (_: Throwable) {}
+                            } else if (result.missingPinnedShortcuts > 0) {
+                                missingRestoredShortcutLabels = result.missingShortcutLabels
                             } else {
-                                R.string.toast_backup_restore_failed_file
+                                try {
+                                    Toast.makeText(
+                                        context,
+                                        resources.getString(R.string.toast_backup_restored_success),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                } catch (_: Throwable) {}
                             }
-                            Toast.makeText(context, resources.getString(msgRes), Toast.LENGTH_SHORT).show()
-                        } catch (_: Throwable) {}
+                        }
+                    } else {
+                        onImportBackup(content) { success ->
+                            try {
+                                val msgRes = if (success) {
+                                    R.string.toast_backup_restored_success
+                                } else {
+                                    R.string.toast_backup_restore_failed_file
+                                }
+                                Toast.makeText(context, resources.getString(msgRes), Toast.LENGTH_SHORT).show()
+                            } catch (_: Throwable) {}
+                        }
                     }
                 }
             } catch (e: Exception) {
@@ -290,6 +319,32 @@ fun SettingsScreen(
                             Text(stringResource(R.string.action_discard))
                         }
                     }
+                }
+            )
+        }
+
+        if (showBackupWarningDialog) {
+            com.example.ui.screens.settings.BackupSummaryWarningDialog(
+                pinnedShortcutCount = pinnedShortcutCount,
+                widgetCount = settings.resolvedAppWidgetIds.size,
+                showNotificationAccessWarning = showNotificationAccessWarningInDialog,
+                uiStyle = draftSettings.uiStyle,
+                onCancel = { showBackupWarningDialog = false },
+                onContinueBackup = {
+                    showBackupWarningDialog = false
+                    exportLauncher.launch("dmr_launcher_backup.json")
+                }
+            )
+        }
+
+        missingRestoredShortcutLabels?.let { labels ->
+            com.example.ui.screens.settings.RestoreMissingShortcutsDialog(
+                missingLabels = labels,
+                uiStyle = draftSettings.uiStyle,
+                onDismiss = { missingRestoredShortcutLabels = null },
+                onOpenPinnedShortcuts = {
+                    missingRestoredShortcutLabels = null
+                    onOpenPinnedShortcutsManager()
                 }
             )
         }
@@ -428,7 +483,21 @@ fun SettingsScreen(
                         onOpenPinnedShortcutsManager = onOpenPinnedShortcutsManager,
                         onOpenAppNotificationSettings = onOpenAppNotificationSettings,
                         onOpenTutorial = onOpenTutorial,
-                        onExportBackup = { exportLauncher.launch("dmr_launcher_backup.json") },
+                        onExportBackup = {
+                            val hasNotifAccess = settings.enableNotificationIndicators &&
+                                com.example.service.NotificationIndicatorService.isNotificationAccessGranted(context)
+                            if (com.example.ui.screens.settings.shouldShowBackupWarning(
+                                    pinnedShortcutCount = pinnedShortcutCount,
+                                    widgetCount = settings.resolvedAppWidgetIds.size,
+                                    showNotificationAccessWarning = hasNotifAccess
+                                )
+                            ) {
+                                showNotificationAccessWarningInDialog = hasNotifAccess
+                                showBackupWarningDialog = true
+                            } else {
+                                exportLauncher.launch("dmr_launcher_backup.json")
+                            }
+                        },
                         onImportBackup = { importLauncher.launch(arrayOf("application/json", "*/*")) },
                         modifier = Modifier
                             .testTag("settings_spoke_host")

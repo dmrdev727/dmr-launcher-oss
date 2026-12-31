@@ -235,6 +235,7 @@ fun HomeScreen(
     }
 
     var showFolderCreationSlot by remember { mutableStateOf<Int?>(null) }
+    var showFolderCreationInitialShortcut by remember { mutableStateOf<LauncherShortcut?>(null) }
     var showFolderRenameTarget by remember { mutableStateOf<DockSlotContent.Folder?>(null) }
     var showPinnedShortcutRenameTarget by remember { mutableStateOf<LauncherShortcut.Pinned?>(null) }
     var rearrangeTargetFolder by remember { mutableStateOf<DockSlotContent.Folder?>(null) }
@@ -273,6 +274,7 @@ fun HomeScreen(
         activeFolderForAdding = null
         pendingCreatedFolderSlot = null
         showFolderCreationSlot = null
+        showFolderCreationInitialShortcut = null
         showFolderRenameTarget = null
         showPinnedShortcutRenameTarget = null
         rearrangeTargetFolder = null
@@ -691,6 +693,7 @@ fun HomeScreen(
             showFolderRenameTarget = showFolderRenameTarget,
             showPinnedShortcutRenameTarget = showPinnedShortcutRenameTarget,
             showFolderCreationSlot = showFolderCreationSlot,
+            folderCreationInitialShortcut = showFolderCreationInitialShortcut,
             activeFolderForAdding = activeFolderForAdding,
             showFullListPickerIndex = showFullListPickerIndex,
             rearrangeTargetFolder = rearrangeTargetFolder,
@@ -709,7 +712,12 @@ fun HomeScreen(
                 confirmRemovalSlotIndex = slotIdx
                 confirmRemovalItemName = itemName
             },
-            onCreateFolderAtSlotRequest = { slotIdx -> showFolderCreationSlot = slotIdx },
+            onCreateFolderAtSlotRequest = { slotIdx ->
+                showFolderCreationInitialShortcut =
+                    (selectedDockContent as? DockSlotContent.SingleShortcut)?.shortcut
+                        ?: (dockSlots.getOrNull(slotIdx) as? DockSlotContent.SingleShortcut)?.shortcut
+                showFolderCreationSlot = slotIdx
+            },
             onAddShortcutToSlotRequest = { slotIdx -> showFullListPickerIndex = slotIdx },
             onShortcutClick = onShortcutClick,
             onOpenSettings = onOpenSettings,
@@ -741,6 +749,7 @@ fun HomeScreen(
             onDismissFolderCreation = {
                 clearFocusAndHideKeyboard()
                 showFolderCreationSlot = null
+                showFolderCreationInitialShortcut = null
             },
             onCreateFolderInDock = { idx, name, sc ->
                 clearFocusAndHideKeyboard()

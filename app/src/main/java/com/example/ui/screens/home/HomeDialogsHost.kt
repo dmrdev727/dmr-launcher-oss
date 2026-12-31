@@ -29,6 +29,7 @@ fun HomeDialogsHost(
     showFolderRenameTarget: DockSlotContent.Folder?,
     showPinnedShortcutRenameTarget: LauncherShortcut.Pinned? = null,
     showFolderCreationSlot: Int?,
+    folderCreationInitialShortcut: LauncherShortcut? = null,
     activeFolderForAdding: DockSlotContent.Folder?,
     showFullListPickerIndex: Int?,
     rearrangeTargetFolder: DockSlotContent.Folder?,
@@ -127,7 +128,8 @@ fun HomeDialogsHost(
 
     // --- 4. FOLDER CREATION DIALOG ---
     showFolderCreationSlot?.let { slotIdx ->
-        val initialShortcut = (selectedDockContent as? DockSlotContent.SingleShortcut)?.shortcut
+        val initialShortcut = folderCreationInitialShortcut
+            ?: (selectedDockContent as? DockSlotContent.SingleShortcut)?.shortcut
         FolderCreationDialog(
             slotIndex = slotIdx,
             initialShortcut = initialShortcut,

@@ -81,7 +81,9 @@ class ShortcutLaunchController(
                 com.example.util.PinnedShortcutHelper.launchPinnedShortcut(
                     context = context,
                     shortcutId = shortcut.shortcutId,
-                    packageName = shortcut.packageName
+                    packageName = shortcut.packageName,
+                    label = shortcut.label,
+                    appName = shortcut.appName
                 )
             }
         }

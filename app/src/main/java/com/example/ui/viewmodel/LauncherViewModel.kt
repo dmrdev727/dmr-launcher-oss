@@ -322,7 +322,14 @@ class LauncherViewModel(
 
     // Built-in device settings for search
     val deviceSettingsItems = listOf(
-        DeviceSettingSearchItem("Wi-Fi & Networks", "Configure wireless connections", Settings.ACTION_WIFI_SETTINGS, R.string.dev_setting_wifi_title, R.string.dev_setting_wifi_desc),
+        DeviceSettingSearchItem(
+            title = "Wi-Fi & Networks",
+            description = "Configure wireless connections",
+            actionIntent = Settings.ACTION_WIFI_SETTINGS,
+            titleResId = R.string.dev_setting_wifi_title,
+            descriptionResId = R.string.dev_setting_wifi_desc,
+            keywords = listOf("wifi", "wi-fi")
+        ),
         DeviceSettingSearchItem("Bluetooth", "Manage paired devices", Settings.ACTION_BLUETOOTH_SETTINGS, R.string.dev_setting_bluetooth_title, R.string.dev_setting_bluetooth_desc),
         DeviceSettingSearchItem("Display & Brightness", "Wallpaper, dark theme, screen timeout", Settings.ACTION_DISPLAY_SETTINGS, R.string.dev_setting_display_title, R.string.dev_setting_display_desc),
         DeviceSettingSearchItem("Battery & Power", "Battery usage and saver mode", Settings.ACTION_BATTERY_SAVER_SETTINGS, R.string.dev_setting_battery_title, R.string.dev_setting_battery_desc),
@@ -1039,15 +1046,24 @@ class LauncherViewModel(
     }
 
     fun importBackupJson(jsonString: String, onResult: (Boolean) -> Unit) {
+        importBackupJsonWithResult(jsonString) { result ->
+            onResult(result != null)
+        }
+    }
+
+    fun importBackupJsonWithResult(
+        jsonString: String,
+        onResult: (com.example.data.repository.BackupRestoreResult?) -> Unit
+    ) {
         viewModelScope.launch {
             try {
-                repository.importFullBackupJson(jsonString)
+                val result = repository.importFullBackupJson(jsonString)
                 _searchHistory.value = repository.getSearchHistory()
                 refreshInstalledApps()
-                onResult(true)
+                onResult(result)
             } catch (e: Exception) {
                 e.printStackTrace()
-                onResult(false)
+                onResult(null)
             }
         }
     }
