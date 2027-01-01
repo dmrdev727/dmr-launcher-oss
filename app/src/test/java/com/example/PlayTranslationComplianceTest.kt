@@ -138,15 +138,25 @@ class PlayTranslationComplianceTest {
     }
 
     /**
-     * Verifies all 15 `<plurals>` resources format accurately across quantities `0`, `1`, `2`, and `5`
-     * without missing arguments or broken singular/plural grammar.
+     * Verifies all `<plurals>` resources resolve non-blank across quantities `0`, `1`, `2`, and `5`,
+     * and checks formatted output for current single- and two-argument plurals without hardcoding
+     * the total resource count.
      */
     @Test
     fun testAllPluralsResolveAcrossQuantitiesZeroOneTwoFive() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val resources = context.resources
 
-        assertEquals(15, R.plurals::class.java.fields.size)
+        val pluralFields = R.plurals::class.java.fields
+        assertTrue("R.plurals should contain app plurals", pluralFields.isNotEmpty())
+        for (field in pluralFields) {
+            val resId = field.getInt(null)
+            for (count in listOf(0, 1, 2, 5)) {
+                val resolved = resources.getQuantityString(resId, count)
+                assertNotNull("Plural should not be null for ${field.name} ($count)", resolved)
+                assertTrue("Plural should not be blank for ${field.name} ($count)", resolved.isNotBlank())
+            }
+        }
 
         // Single-argument integer plurals
         assertEquals("CURRENT CATEGORIES (0)", resources.getQuantityString(R.plurals.category_current_header, 0, 0))
@@ -203,6 +213,40 @@ class PlayTranslationComplianceTest {
         assertEquals("1 row", resources.getQuantityString(R.plurals.folder_layout_rows_count_format, 1, 1))
         assertEquals("2 rows", resources.getQuantityString(R.plurals.folder_layout_rows_count_format, 2, 2))
         assertEquals("5 rows", resources.getQuantityString(R.plurals.folder_layout_rows_count_format, 5, 5))
+
+        assertEquals(
+            "0 shortcuts may need to be re-added after reinstalling.",
+            resources.getQuantityString(R.plurals.backup_warning_excluded_pwa_count, 0, 0)
+        )
+        assertEquals(
+            "1 shortcut may need to be re-added after reinstalling.",
+            resources.getQuantityString(R.plurals.backup_warning_excluded_pwa_count, 1, 1)
+        )
+        assertEquals(
+            "2 shortcuts may need to be re-added after reinstalling.",
+            resources.getQuantityString(R.plurals.backup_warning_excluded_pwa_count, 2, 2)
+        )
+        assertEquals(
+            "5 shortcuts may need to be re-added after reinstalling.",
+            resources.getQuantityString(R.plurals.backup_warning_excluded_pwa_count, 5, 5)
+        )
+
+        assertEquals(
+            "0 widgets must be re-added after reinstalling.",
+            resources.getQuantityString(R.plurals.backup_warning_excluded_widgets_count, 0, 0)
+        )
+        assertEquals(
+            "1 widget must be re-added after reinstalling.",
+            resources.getQuantityString(R.plurals.backup_warning_excluded_widgets_count, 1, 1)
+        )
+        assertEquals(
+            "2 widgets must be re-added after reinstalling.",
+            resources.getQuantityString(R.plurals.backup_warning_excluded_widgets_count, 2, 2)
+        )
+        assertEquals(
+            "5 widgets must be re-added after reinstalling.",
+            resources.getQuantityString(R.plurals.backup_warning_excluded_widgets_count, 5, 5)
+        )
 
         // Two-argument (String, Int) plurals
         assertEquals("Work • 0 selected", resources.getQuantityString(R.plurals.add_to_folder_subtitle, 0, "Work", 0))
